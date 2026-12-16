@@ -45,7 +45,8 @@ public sealed partial class BrowserContractsTests {
 
         AssertLayout([
             (SettingsSection.NewTabs, [
-                SettingsItem.FocusesNewTabs, SettingsItem.FollowsMovedTabs, SettingsItem.NewTabPosition, SettingsItem.NewTabsJoinFolder
+                SettingsItem.FocusesNewTabs, SettingsItem.FocusesMiddleClickedTabs, SettingsItem.FollowsMovedTabs,
+                SettingsItem.NewTabPosition, SettingsItem.NewTabsJoinFolder
             ]),
             (SettingsSection.PinnedAndSavedTabs, [
                 SettingsItem.PinnedTabClose, SettingsItem.SavedTabClose, SettingsItem.UnloadedSavedTabsStay,
@@ -76,7 +77,8 @@ public sealed partial class BrowserContractsTests {
 
         AssertLayout([
             (SettingsSection.NewTabs, [
-                SettingsItem.FocusesNewTabs, SettingsItem.FollowsMovedTabs, SettingsItem.NewTabPosition, SettingsItem.NewTabsJoinFolder
+                SettingsItem.FocusesNewTabs, SettingsItem.FocusesMiddleClickedTabs, SettingsItem.FollowsMovedTabs,
+                SettingsItem.NewTabPosition, SettingsItem.NewTabsJoinFolder
             ]),
             (SettingsSection.PinnedAndSavedTabs, [SettingsItem.PinnedTabClose, SettingsItem.SavedTabClose, SettingsItem.UnloadedSavedTabsStay]),
             (SettingsSection.Tidy, [SettingsItem.TabTidying]),
@@ -102,7 +104,8 @@ public sealed partial class BrowserContractsTests {
 
         AssertLayout([
             (SettingsSection.NewTabs, [
-                SettingsItem.FocusesNewTabs, SettingsItem.FollowsMovedTabs, SettingsItem.NewTabPosition, SettingsItem.NewTabsJoinFolder
+                SettingsItem.FocusesNewTabs, SettingsItem.FocusesMiddleClickedTabs, SettingsItem.FollowsMovedTabs,
+                SettingsItem.NewTabPosition, SettingsItem.NewTabsJoinFolder
             ]),
             (SettingsSection.PinnedAndSavedTabs, [
                 SettingsItem.PinnedTabClose, SettingsItem.SavedTabClose, SettingsItem.UnloadedSavedTabsStay,

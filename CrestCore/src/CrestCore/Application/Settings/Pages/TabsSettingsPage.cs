@@ -11,6 +11,7 @@ internal sealed class TabsSettingsPage() : SettingsPageDescription(Sections) {
     private static readonly IReadOnlyList<SettingsSectionDescription> Sections = [
         new(SettingsSection.NewTabs, [
             new SwitchRowDescription(SettingsItem.FocusesNewTabs, LinkBehavior.FocusesNewTabs),
+            new SwitchRowDescription(SettingsItem.FocusesMiddleClickedTabs, LinkBehavior.FocusesMiddleClickedTabs),
             new SwitchRowDescription(SettingsItem.FollowsMovedTabs, LinkBehavior.FollowsMovedTabs),
             new MenuChoiceRowDescription<NewTabPosition>(SettingsItem.NewTabPosition,
                 options: _ => NewTabPosition.All,

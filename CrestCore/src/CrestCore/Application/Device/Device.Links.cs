@@ -68,7 +68,7 @@ internal sealed partial class Device {
             ? Attached(page.WorkspaceId)?.Current.ViewedSpace(page.SpaceId)?.Tabs
                 .FirstOrDefault(candidate => candidate.Id == tabId)
             : null;
-        bool focuses = preferences.FocusesNewTabs || page is { TabId: null, Transient.OpensNewTabsInFront: true };
+        bool focuses = preferences.FocusesNewTab(gesture.MiddleClick) || page is { TabId: null, Transient.OpensNewTabsInFront: true };
         var decision = LinkNavigationDecision.For(question.Url, gesture.UserActivated, gesture.TopLevel, peek, newTab,
             gesture.Modifiers.HasFlag(ShortcutModifiers.Shift), focuses, hasContext: tab is not null, tab?.Placement,
             tab?.SavedAddress, preferences.OpensPeekAutomatically);

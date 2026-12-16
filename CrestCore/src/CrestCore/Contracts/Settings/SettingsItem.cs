@@ -76,6 +76,10 @@ public sealed class SettingsItem {
         subtitle: "Hold Shift as you open a link to do the opposite.",
         accessibilityIdentifier: "focus-new-tabs-opened-from-links-toggle");
 
+    public static readonly SettingsItem FocusesMiddleClickedTabs = new(name: "focusesMiddleClickedTabs",
+        title: "Open new tabs in foreground (Mouse Wheel click)",
+        accessibilityIdentifier: "focus-new-tabs-opened-with-middle-click-toggle");
+
     public static readonly SettingsItem FollowsMovedTabs = new(name: "followsMovedTabs", title: "Follow tabs moved to another Space",
         accessibilityIdentifier: "follow-tabs-moved-to-another-space-toggle");
 
@@ -575,8 +579,9 @@ public sealed class SettingsItem {
         DefaultBrowser, StartupBehavior, StartsOnNewTab, DefaultSpace, AllowsFloatingSidebar, OffersTranslation,
         AutomaticallyTranslates, TranslationLanguages, ChecksSpelling, PictureInPicturePreview, ShowsPictureInPictureBorder,
         UsesSquarePictureInPictureCorners, AutomaticallyEntersPictureInPicture, FloatsVideoOnAppSwitch, FloatsVideoOnDesktopSwitch,
-        FloatsMutedVideo, RedocksVideoOnFocus, AutomaticallyShowsDeveloperToolbar, ConfirmsQuit, FocusesNewTabs, FollowsMovedTabs,
-        NewTabPosition, NewTabsJoinFolder, PinnedTabClose, SavedTabClose, UnloadedSavedTabsStay, SavedTabFaviconReturnsToSavedUrl,
+        FloatsMutedVideo, RedocksVideoOnFocus, AutomaticallyShowsDeveloperToolbar, ConfirmsQuit, FocusesNewTabs,
+        FocusesMiddleClickedTabs, FollowsMovedTabs, NewTabPosition, NewTabsJoinFolder, PinnedTabClose, SavedTabClose,
+        UnloadedSavedTabsStay, SavedTabFaviconReturnsToSavedUrl,
         SplitFocusFollowsMouse, ShowsRecentTabs, TabTidying, SidebarWidgets, ExternalLinkDestination, ExternalLinkSpace,
         QuickWindowArchivePolicy, RemembersSpaceBySite, OpensPeekAutomatically, PeekModifier, DragsLinksToPeek, DimsPageBehindPeek,
         PeekSize, PeekOpenLength, TestPeek, LinkRoutes, AppIdentity, SoftwareUpdates, ReleaseNotes, ShareFeedback, ReportIssue,

@@ -8,6 +8,11 @@ public sealed class LinkBehavior {
     public static readonly LinkBehavior FocusesNewTabs = new(name: "focusesNewTabs",
         isOn: preferences => preferences.FocusesNewTabs, setting: (preferences, on) => preferences with { FocusesNewTabs = on });
 
+    /// A link opened in a new tab with a middle click brings that tab forward.
+    public static readonly LinkBehavior FocusesMiddleClickedTabs = new(name: "focusesMiddleClickedTabs",
+        isOn: preferences => preferences.FocusesMiddleClickedTabs,
+        setting: (preferences, on) => preferences with { FocusesMiddleClickedTabs = on });
+
     /// A window follows a tab it moves to another Space.
     public static readonly LinkBehavior FollowsMovedTabs = new(name: "followsMovedTabs",
         isOn: preferences => preferences.FollowsMovedTabs, setting: (preferences, on) => preferences with { FollowsMovedTabs = on });
@@ -36,8 +41,8 @@ public sealed class LinkBehavior {
         isOn: preferences => preferences.CleansCopiedLinks, setting: (preferences, on) => preferences with { CleansCopiedLinks = on });
 
     public static IReadOnlyList<LinkBehavior> All { get; } =
-        [FocusesNewTabs, FollowsMovedTabs, OpensPeekAutomatically, DragsLinksToPeek, DimsPageBehindPeek, RemembersSpaceBySite,
-            CleansCopiedLinks];
+        [FocusesNewTabs, FocusesMiddleClickedTabs, FollowsMovedTabs, OpensPeekAutomatically, DragsLinksToPeek, DimsPageBehindPeek,
+            RemembersSpaceBySite, CleansCopiedLinks];
 
     #endregion
 

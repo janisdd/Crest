@@ -16,7 +16,7 @@ public sealed record OpenedWindowSelection(LinkGesture Gesture) : Query<OpenedWi
         lock (app.Device.Gate) preferences = app.Device.Links;
         var gesture = Gesture;
         var (_, newTab) = preferences.PeekModifier.Intent(gesture.Modifiers, gesture.MiddleClick);
-        return new(!newTab || preferences.FocusesNewTabs != gesture.Modifiers.HasFlag(ShortcutModifiers.Shift));
+        return new(!newTab || preferences.FocusesNewTab(gesture.MiddleClick) != gesture.Modifiers.HasFlag(ShortcutModifiers.Shift));
     }
 
     #endregion
