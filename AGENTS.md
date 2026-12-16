@@ -69,6 +69,37 @@ has the details.
   regenerated catalog as task-owned output and include it with the current
   work instead of leaving it as unrelated worktree noise.
 
+## Fork: ask before changing Chromium engine inputs
+
+This fork builds with the prebuilt Chromium engine published by
+`crest-browser/Crest` and does not build Chromium itself. A change to any
+engine input changes the engine key, and no prebuilt engine exists for the
+new key. Ask the user before you change, move, rename, add or delete any of
+these, even a comment:
+
+- `CrestEngines/Chromium/source.lock.json` and `host-inputs.json`
+- `CrestEngines/Chromium/Patches/` and `Overlay/`
+- `CrestEngines/Chromium/Apple/CrestChromiumHost.h` (Mac only)
+- `CrestEngines/Chromium/Hosts/win-x64.json` and `Layers/` (Windows only)
+- `CrestContracts/include/crest_core.h`, `crest_app.h`, `crest_engine.h`
+  and `crest_engine_contract.h`
+- `CrestCore/native/ContentFilter/include/crest_content_filter.h`
+- `.config/mise/tasks/engine/prepare.py`, `apply.py`, `configure.py` and
+  `build.py`
+- `.config/mise/lib/chromium_host.py`
+
+`.config/mise/lib/chromium_engine.py` defines this list, so check it there
+if it seems out of date. `mise run engine:affected` lists the hosts whose
+engine a branch changes. Swift, core, UI and packaging changes reuse the
+prebuilt engine and need no approval.
+
+Every change should leave these files alone. Choose a design that avoids
+them, even when changing them would be simpler, for example by putting the
+work in Swift, the core or the UI. If a change really cannot be made without
+them, stop before editing any of them and tell the user which files would
+change, why no alternative works, and that the fork then needs a Chromium
+engine it has to build itself. Proceed only after the user agrees.
+
 ## Published Chromium engine
 
 - The release workflows cannot build Chromium; each downloads a prebuilt
