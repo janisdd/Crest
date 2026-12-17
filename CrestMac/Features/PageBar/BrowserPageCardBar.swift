@@ -13,7 +13,8 @@ struct BrowserPageCardBarContext {
     let windowControlsOverLeadingCard: Bool
     /// Whether the palette drops out of the card's own field, as it does with
     /// the address bar on top. In the sidebar placement the window's field in
-    /// the sidebar stays the palette's.
+    /// the sidebar stays the palette's, and with the compact address bar the
+    /// palette opens centered over the window.
     let opensFromOwnField: Bool
     /// How the cards' bars are drawn, as the address bar's placement says.
     let style: BrowserPageCardBarStyle

@@ -60,7 +60,7 @@ extension BrowserRootModel {
             chrome: chrome,
             fieldFrames: pageBarFieldFrames,
             windowControlsOverLeadingCard: windowControlsStandOverPage(in: layoutDirection),
-            opensFromOwnField: showsPageCardBars,
+            opensFromOwnField: addressBarPlacement.palettesDropFromBar,
             style: addressBarPlacement.cardBar,
             isSidebarDocked: presentation.reservesSidebarWidth,
             sidebarOnRight: sidebarOnRight,
@@ -74,9 +74,10 @@ extension BrowserRootModel {
 
     /// The field the window's palette drops out of while the address bar is
     /// on top, in window coordinates: the window's own along the top of a
-    /// lone page, or the focused card's in a split.
+    /// lone page, or the focused card's in a split. With the compact address
+    /// bar the palette opens centered over the window instead.
     var paletteFieldFrame: CGRect? {
-        guard showsPageCardBars else { return nil }
+        guard addressBarPlacement.palettesDropFromBar else { return nil }
         guard presentsSplitBars else { return pageBarFieldFrames.windowFrame }
         return browser.shownTab.flatMap { pageBarFieldFrames.frame(for: $0.id) }
     }

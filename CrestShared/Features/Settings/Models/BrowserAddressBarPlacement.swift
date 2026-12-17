@@ -30,18 +30,19 @@ struct BrowserAddressBarPlacement: Hashable, Sendable, Identifiable {
     /// extensions above the tabs.
     static let sidebar = BrowserAddressBarPlacement(
         name: "sidebar", title: "Sidebar", showsBarInPageCards: false, lonePageCarriesCardBar: false,
-        cardBar: .framed)
+        palettesDropFromBar: false, cardBar: .framed)
 
     /// Every page's card carries the bar along its top edge, one bar per card
     /// in a split, and the sidebar keeps only what is not the page's.
     static let top = BrowserAddressBarPlacement(
-        name: "top", title: "Top", showsBarInPageCards: true, lonePageCarriesCardBar: false, cardBar: .framed)
+        name: "top", title: "Top", showsBarInPageCards: true, lonePageCarriesCardBar: false,
+        palettesDropFromBar: true, cardBar: .framed)
 
     /// Every page's card, a lone one too, carries a slim bar inside its top
     /// edge, and the sidebar keeps only what is not the page's.
     static let compact = BrowserAddressBarPlacement(
         name: "compact", title: "Compact", showsBarInPageCards: true, lonePageCarriesCardBar: true,
-        cardBar: .compact)
+        palettesDropFromBar: false, cardBar: .compact)
 
     static let all = [sidebar, top, compact]
     static let standard = sidebar
@@ -57,6 +58,9 @@ struct BrowserAddressBarPlacement: Hashable, Sendable, Identifiable {
     /// Whether a lone page's card carries its own bar inside it, as a split's
     /// cards do, rather than the window's bar standing above it.
     let lonePageCarriesCardBar: Bool
+    /// Whether the window's palette drops out of the page's bar, or opens
+    /// centered over the window, as it does with the address in the sidebar.
+    let palettesDropFromBar: Bool
     /// How the cards' bars are drawn.
     let cardBar: BrowserPageCardBarStyle
 
@@ -66,12 +70,13 @@ struct BrowserAddressBarPlacement: Hashable, Sendable, Identifiable {
 
     private init(
         name: String, title: LocalizedStringResource, showsBarInPageCards: Bool, lonePageCarriesCardBar: Bool,
-        cardBar: BrowserPageCardBarStyle
+        palettesDropFromBar: Bool, cardBar: BrowserPageCardBarStyle
     ) {
         self.name = name
         self.title = title
         self.showsBarInPageCards = showsBarInPageCards
         self.lonePageCarriesCardBar = lonePageCarriesCardBar
+        self.palettesDropFromBar = palettesDropFromBar
         self.cardBar = cardBar
     }
 
