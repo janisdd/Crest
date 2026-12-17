@@ -11,8 +11,18 @@ struct BrowserSyncSettingsView: View {
 
     var body: some View {
         BrowserSettingsPane(.sync) {
+            Section {
+                Toggle("Never Sync", isOn: $cloudSync.neverSyncs)
+                    .accessibilityIdentifier("never-sync")
+            } footer: {
+                CrestFormFootnote(
+                    "If you turn sync back on later, tabs you closed may come back, and items deleted on other devices may reappear."
+                )
+            }
+
             Section("iCloud") {
                 Toggle("Sync with iCloud", isOn: $cloudSync.isEnabled)
+                    .disabled(cloudSync.neverSyncs)
                     .accessibilityIdentifier("icloud-sync-enabled")
 
                 CrestSettingsStatusRow("Status") {

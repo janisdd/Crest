@@ -189,6 +189,11 @@ internal sealed class DevicePart {
         (records, other) => records.SyncsWithICloud == other.SyncsWithICloud,
         (store, records, _) => store.WriteSyncsWithICloud(records.SyncsWithICloud));
 
+    public static readonly DevicePart NeverSyncs = new(
+        ["CREATE TABLE IF NOT EXISTS device_never_sync (id INTEGER PRIMARY KEY CHECK (id = 0), never INTEGER NOT NULL)"],
+        (records, other) => records.NeverSyncs == other.NeverSyncs,
+        (store, records, _) => store.WriteNeverSyncs(records.NeverSyncs));
+
     public static readonly DevicePart SiteControlTopActions = new(
         ["CREATE TABLE IF NOT EXISTS device_site_control_action (slot INTEGER PRIMARY KEY, action TEXT NOT NULL)"],
         (records, other) => records.SiteControlTopActions.SequenceEqual(other.SiteControlTopActions),
@@ -216,7 +221,7 @@ internal sealed class DevicePart {
     public static IReadOnlyList<DevicePart> All { get; } = [
         Windows, Reopening, SitePermissions, SiteEngines, DefaultEngine, Shortcuts, Links, SetupDraft, SetupCompleted, Adoptions,
         TabGroups, PaletteMemories, SearchCatalog, Agents, ReopeningPages, LaunchedRelease, ContentBlockingLevel, FilterListChoices,
-        BlockingSites, CustomFilterLists, CustomFilters, Pages, Downloads, SyncsWithICloud, SiteControlTopActions,
+        BlockingSites, CustomFilterLists, CustomFilters, Pages, Downloads, SyncsWithICloud, NeverSyncs, SiteControlTopActions,
         SiteControlExtensionOrder, SiteZoom, Appearance
     ];
 

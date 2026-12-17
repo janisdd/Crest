@@ -2,14 +2,16 @@ using CrestCore.Contracts;
 
 namespace CrestCore.Application;
 
-/// How this device shows pages, where its Spaces' downloads go, and whether
-/// it syncs with iCloud, which the device store keeps and never syncs.
+/// How this device shows pages, where its Spaces' downloads go, whether it
+/// syncs with iCloud and whether it never syncs, which the device store keeps
+/// and never syncs.
 internal sealed partial class Device {
     #region Variables
 
     private PagePreferences pages = PagePreferences.Default;
     private readonly List<SpaceDownloadPreferences> downloads = [];
     private bool syncsWithICloud = true;
+    private bool neverSyncs;
 
     internal PagePreferences Pages {
         get {
@@ -30,6 +32,14 @@ internal sealed partial class Device {
     internal bool SyncsWithICloud {
         get {
             lock (gate) return syncsWithICloud;
+        }
+    }
+
+    /// Whether the person chose that this device never syncs: off, until they
+    /// turn it on.
+    internal bool NeverSyncs {
+        get {
+            lock (gate) return neverSyncs;
         }
     }
 
@@ -84,6 +94,15 @@ internal sealed partial class Device {
         lock (gate) {
             if (syncs == syncsWithICloud) return;
             syncsWithICloud = syncs;
+            storage?.EnqueueDevice(Records());
+        }
+    }
+
+    /// Keeps whether this device never syncs.
+    internal void KeepNeverSyncs(bool never) {
+        lock (gate) {
+            if (never == neverSyncs) return;
+            neverSyncs = never;
             storage?.EnqueueDevice(Records());
         }
     }

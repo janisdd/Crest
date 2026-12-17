@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "id": "never-sync",
+      "category": "new",
+      "message": "Sync settings have a Never Sync option. It turns off iCloud sync and stops Crest from keeping the record of changes that sync needs, so Crest writes less to disk.",
+      "platforms": ["mac", "ios"]
+    }
+  ]
+}

@@ -25,6 +25,19 @@ public sealed partial class CrestApp {
         }
     }
 
+    /// Keeps whether this device never syncs. The device's choice changes
+    /// first, so the status iCloud sync answers shows it; turning it on then
+    /// turns iCloud sync off and empties the stored session's journal.
+    /// Answers the status sync left and the steps the platform takes. Throws
+    /// `Rejected` when the transport's state or the emptied journal cannot be
+    /// saved.
+    internal IReadOnlyList<Change> KeepNeverSyncs(bool never) {
+        device.KeepNeverSyncs(never);
+        var advanced = cloudSync.Handle(new SetCloudSyncEnabled(false));
+        storedSync?.KeepDormant(never);
+        return advanced;
+    }
+
     /// Whether the session this core keeps in its file is still the disposable
     /// seed a first launch made.
     private bool StoredSessionIsDisposableSeed() => storedSession is { IsReleased: false, IsDisposableSeed: true };

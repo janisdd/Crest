@@ -22,6 +22,9 @@ public sealed class NativeSyncAuthority {
     internal IClock Clock { get; }
     private NativeSyncJournal journal;
     private NativeSyncTransaction? pending;
+    /// Whether the device never syncs, so nothing stages and the journal
+    /// holds nothing. Guarded by the session gate.
+    private bool isDormant;
     internal NativeSessionAuthority? Session { get; set; }
     /// The journal this authority accepted last.
     internal NativeSyncJournal Snapshot { get { lock (NativeSessionAuthority.Gate) return journal; } }
@@ -152,8 +155,12 @@ public sealed class NativeSyncAuthority {
 
     /// Queues `next`, a revision the session accepted in place of `previous`,
     /// to stage as `staging` says on the worker.
-    internal void Queue(SessionState previous, SessionState next, SyncStaging staging) =>
+    internal void Queue(SessionState previous, SessionState next, SyncStaging staging) {
+        lock (NativeSessionAuthority.Gate) {
+            if (isDormant) return;
+        }
         stager.Queue(previous, next, staging);
+    }
 
     /// Stages `session`, a revision about to be saved in place of `previous`,
     /// as `staging` says, replacing whatever is queued; a record a queued edit
@@ -167,6 +174,11 @@ public sealed class NativeSyncAuthority {
         var value = Begin(sequence: null);
         value.Superseded = replaced;
         try {
+            if (IsDormantHeld()) {
+                // The journal stays as it was, so the save leaves it unwritten.
+                _ = value.Seal();
+                return value;
+            }
             var removals = (replaced?.Removals ?? SyncRemovals.None).Adding(new(previous, session, reason, staging.Deleted, staging.Emptied));
             value.Stage(session, reason, removals.Reasons(reason), StoredSessionCodec.Seconds(Clock.Now), removals.Emptied);
             _ = value.Seal();
@@ -188,6 +200,10 @@ public sealed class NativeSyncAuthority {
             return true;
         }
         try {
+            if (IsDormantHeld()) {
+                value.Dispose();
+                return true;
+            }
             value.Stage(request.Session, request.Reason, request.Removals.Reasons(request.Reason),
                 StoredSessionCodec.Seconds(Clock.Now), request.Removals.Emptied);
             if (!value.Seal()) {
@@ -201,6 +217,39 @@ public sealed class NativeSyncAuthority {
             return true;
         }
         return true;
+    }
+
+    /// Stops staging for a device that never syncs, or resumes it. Stopping
+    /// drops whatever is queued and saves the journal emptied once the
+    /// transaction in progress completes; resuming stages the whole session
+    /// again, as a launch does. The caller holds no lock. Throws `Rejected`
+    /// naming why the emptied journal could not be saved, leaving staging
+    /// stopped.
+    internal void KeepDormant(bool dormant) {
+        lock (NativeSessionAuthority.Gate) {
+            if (isDormant == dormant) return;
+            isDormant = dormant;
+        }
+        if (!dormant) {
+            if (Session is { IsDisposableSeed: false } session && session.Current is var current)
+                stager.Queue(current, current, SyncStaging.Launch);
+            return;
+        }
+        _ = stager.Supersede();
+        var value = Begin(sequence: null);
+        try {
+            value.AdoptChecked(value.Journal.Emptied());
+            _ = value.Seal();
+            value.CommitDurably();
+        } catch (Exception error) {
+            value.Dispose();
+            throw new Rejected(new SyncStagingRefused(Failure(error)));
+        }
+    }
+
+    /// Whether the device never syncs, read under the session gate.
+    private bool IsDormantHeld() {
+        lock (NativeSessionAuthority.Gate) return isDormant;
     }
 
     /// Tells the transport what the journal holds now: how many records, and

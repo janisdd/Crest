@@ -191,6 +191,7 @@ internal sealed partial class SqliteConnection : IDisposable {
         Pages = ReadPages(),
         Downloads = ReadDownloads(),
         SyncsWithICloud = ReadSyncsWithICloud(),
+        NeverSyncs = ReadNeverSyncs(),
         SiteControlTopActions = ReadSiteControlTopActions(),
         SiteControlExtensionOrder = ReadSiteControlExtensionOrder(),
         SiteZoom = ReadSiteZoom(),
@@ -240,6 +241,13 @@ internal sealed partial class SqliteConnection : IDisposable {
         bool syncs = true;
         Rows("SELECT enabled FROM device_cloud_sync", statement => syncs = Sqlite.sqlite3_column_int(statement, 0) != 0);
         return syncs;
+    }
+
+    /// Whether this device never syncs: it may, until the store says otherwise.
+    private bool ReadNeverSyncs() {
+        bool never = false;
+        Rows("SELECT never FROM device_never_sync", statement => never = Sqlite.sqlite3_column_int(statement, 0) != 0);
+        return never;
     }
 
     /// The actions the person keeps on top of Site Controls, first to last.
@@ -596,6 +604,12 @@ internal sealed partial class SqliteConnection : IDisposable {
         Execute("DELETE FROM device_cloud_sync");
         Insert("INSERT INTO device_cloud_sync(id, enabled) VALUES(0,?)",
             statement => Checked(Sqlite.sqlite3_bind_int64(statement, 1, syncs ? 1 : 0)));
+    }
+
+    internal void WriteNeverSyncs(bool never) {
+        Execute("DELETE FROM device_never_sync");
+        Insert("INSERT INTO device_never_sync(id, never) VALUES(0,?)",
+            statement => Checked(Sqlite.sqlite3_bind_int64(statement, 1, never ? 1 : 0)));
     }
 
     /// The search catalog as its one document, or no row before it was first restored.

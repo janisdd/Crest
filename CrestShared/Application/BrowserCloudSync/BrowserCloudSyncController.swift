@@ -29,6 +29,17 @@ final class BrowserCloudSyncController {
         }
     }
 
+    /// Whether this device never syncs, which keeps iCloud sync off and its
+    /// journal empty. Turning it on turns iCloud sync off first.
+    var neverSyncs: Bool {
+        get { status.neverSyncs }
+        set {
+            guard newValue != status.neverSyncs else { return }
+            let steps = advance(SetNeverSync(neverSyncs: newValue))
+            Task { await take(steps) }
+        }
+    }
+
     var accountState: CloudAccountState { status.account }
 
     var phase: CloudSyncPhase { status.phase }
@@ -278,9 +289,9 @@ final class BrowserCloudSyncController {
 
     // MARK: - Actions - Core
 
-    /// Tells the core `intent`, keeps the status it answered, and answers the
-    /// steps to take.
-    private func advance(_ intent: some CloudSyncControlIntent) -> [CloudSyncStep] {
+    /// Tells the core `intent`, a cloud sync intent or `SetNeverSync`, keeps
+    /// the status it answered, and answers the steps to take.
+    private func advance(_ intent: some Intent) -> [CloudSyncStep] {
         guard let advanced = (try? core.send(intent))?.compactMap(\.cloudSyncAdvanced).first else { return [] }
         status = advanced.status
         return advanced.steps

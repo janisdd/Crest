@@ -253,7 +253,8 @@ internal sealed class CloudSyncControl {
     /// The status, showing the phase as it reads while `pendingUploads`
     /// records wait to upload.
     internal CloudSyncStatus Status(int pendingUploads) => new(IsEnabled, Account, Phase.Showing(pendingUploads), Problem, FailureMessage,
-        LastAttemptAt, LastSuccessAt, LastFetched, LastUploaded, ObservedCloud, Conflict, Skipped, RequiresAppUpdate, CloudDataRemoved);
+        LastAttemptAt, LastSuccessAt, LastFetched, LastUploaded, ObservedCloud, Conflict, Skipped, RequiresAppUpdate, CloudDataRemoved,
+        Transport.Device.NeverSyncs);
 
     /// How many records wait to upload, read without the control's lock.
     internal int PendingUploads() => pendingUploads();

@@ -589,6 +589,13 @@ public sealed class NativeSyncJournal {
     /// was, so the two differ only in which of them wait to upload.
     internal bool HoldsRecordsOf(NativeSyncJournal earlier) => ReferenceEquals(records, earlier.records);
 
+    /// This journal holding no records and nothing to upload, for a device
+    /// that never syncs. It keeps the device, its preferences and the clock,
+    /// so a record staged later still takes a version above every earlier one.
+    internal NativeSyncJournal Emptied() =>
+        RecordCount == 0 && stagedHistory is null ? this
+            : new((JsonObject)metadata.DeepClone(), new(StringComparer.Ordinal), new(StringComparer.Ordinal));
+
     /// How this journal compares with `cloud`, every record the cloud holds;
     /// see `CloudContentComparison`. A journal that `holdsNothing` counts as
     /// empty. A cloud record this build cannot read is left out, as the

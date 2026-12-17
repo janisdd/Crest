@@ -129,6 +129,7 @@ internal sealed partial class Device {
         appearance = records.Appearance;
         downloads.AddRange(records.Downloads);
         syncsWithICloud = records.SyncsWithICloud;
+        neverSyncs = records.NeverSyncs;
         chosenSiteControlTopActions = RestoredSiteControlTopActions(records.SiteControlTopActions, platform);
         siteControlExtensionOrder = new([.. records.SiteControlExtensionOrder.Distinct()]);
     }
@@ -391,6 +392,7 @@ internal sealed partial class Device {
         Pages = pages,
         Downloads = [.. downloads],
         SyncsWithICloud = syncsWithICloud,
+        NeverSyncs = neverSyncs,
         SiteControlTopActions = chosenSiteControlTopActions?.Actions ?? [],
         SiteControlExtensionOrder = siteControlExtensionOrder.ExtensionIds,
         SiteZoom = [.. keptSiteZoom.Choices],

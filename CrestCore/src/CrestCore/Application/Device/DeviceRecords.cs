@@ -81,6 +81,10 @@ internal sealed record DeviceRecords(IReadOnlyList<SavedWindow> Windows, IReadOn
     /// Whether this device syncs with iCloud.
     public bool SyncsWithICloud { get; init; } = true;
 
+    /// Whether this device never syncs: it keeps no sync journal and cannot
+    /// turn iCloud sync on.
+    public bool NeverSyncs { get; init; }
+
     /// The four actions the person keeps on top of Site Controls, or none
     /// while they keep the defaults.
     public IReadOnlyList<SiteControlAction> SiteControlTopActions { get; init; } = [];

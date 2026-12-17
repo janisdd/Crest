@@ -26,6 +26,9 @@
     "Crest couldn’t read this password." : {
 
     },
+    "If you turn sync back on later, tabs you closed may come back, and items deleted on other devices may reappear." : {
+
+    },
     "Delete Space" : {
 
     },
@@ -45,6 +48,9 @@
 
     },
     "Move Space" : {
+
+    },
+    "Never Sync" : {
 
     },
     "Normal" : {

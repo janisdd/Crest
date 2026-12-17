@@ -68,7 +68,11 @@ public sealed partial class CrestApp {
             throw new Rejected(new StorageUnreadable(StorageFailure.Damaged));
         }
         storedSession = new NativeSessionAuthority(repaired, target);
-        storedSync = new NativeSyncAuthority(journal ?? NativeSyncJournal.Fresh(Guid.NewGuid()), clock);
+        var kept = journal ?? NativeSyncJournal.Fresh(Guid.NewGuid());
+        // A device that never syncs keeps its journal empty and stages nothing.
+        bool never = device.NeverSyncs;
+        storedSync = new NativeSyncAuthority(never ? kept.Emptied() : kept, clock);
+        if (never) storedSync.KeepDormant(true);
         storedSelection = legacySelection;
         repairedCopies = NativeSessionMaintenance.Copies(repaired, origins);
     }

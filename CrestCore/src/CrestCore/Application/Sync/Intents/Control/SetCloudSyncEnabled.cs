@@ -6,6 +6,7 @@ namespace CrestCore.Contracts;
 /// next launch. Turning it off stops the transport and
 /// starts its state over, except while an account decision waits: turning
 /// sync off is not an answer to whether this is the same iCloud account.
+/// A device that never syncs keeps it off.
 public sealed record SetCloudSyncEnabled(bool IsEnabled) : CloudSyncControlIntent {
     #region Actions - Sync
 
@@ -13,7 +14,7 @@ public sealed record SetCloudSyncEnabled(bool IsEnabled) : CloudSyncControlInten
     /// drops the transport and starts its state over, keeping an account
     /// decision that waits.
     internal override List<CloudSyncStep> Steps(CloudSyncControl control) {
-        if (control.IsEnabled == IsEnabled) return [];
+        if (control.IsEnabled == IsEnabled || IsEnabled && control.Transport.Device.NeverSyncs) return [];
         control.IsEnabled = IsEnabled;
         control.Transport.Device.KeepSyncsWithICloud(IsEnabled);
         if (control.IsEnabled) {

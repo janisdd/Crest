@@ -63,6 +63,16 @@ has the details.
   **Version and release notes** check enforces these rules on every pull
   request; after committing, run it locally with `mise run notes:check`.
 
+## Fork changelog
+
+This fork keeps its own changelog in `myChangelog/myChangelog.md`, beside
+the release note fragments. Every new feature and every fix made in this fork
+adds a short entry there, under a `## YYYY-MM-DD` heading for the day it was
+made (reuse the heading when it already exists). Start the entry with
+**New:**, **Improved:** or **Fixed:** and its name in bold, then say in a few
+sentences what changed for the person using Crest and any caveat they should
+know.
+
 ## Generated localization catalog
 
 - Whenever `CrestShared/Resources/Localizable.xcstrings` changes, treat the
