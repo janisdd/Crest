@@ -6,20 +6,25 @@ extension BrowserRootModel {
     /// Whether the address bar is on top, as the device's appearance places
     /// it.
     var showsPageCardBars: Bool {
-        BrowserDeviceAppearanceStore.shared.addressBarPlacement.showsBarInPageCards
+        addressBarPlacement.showsBarInPageCards
     }
 
-    /// Whether the window shows a split whose cards carry bars of their own,
-    /// as a Quick Window does: while the address bar is on top. In the
-    /// sidebar placement the sidebar's bar serves the focused card, as it
-    /// serves a lone page.
+    /// Where the device places the address bar.
+    var addressBarPlacement: BrowserAddressBarPlacement {
+        BrowserDeviceAppearanceStore.shared.addressBarPlacement
+    }
+
+    /// Whether the window shows cards that carry bars of their own, as a
+    /// Quick Window does: a split's while the address bar is on top, and a
+    /// lone page's too with the compact address bar. In the sidebar placement
+    /// the sidebar's bar serves the focused card, as it serves a lone page.
     var presentsSplitBars: Bool {
         guard showsPageCardBars, let space = browser.shownSpace else { return false }
-        return browser.cards(in: space).count > 1
+        return addressBarPlacement.cardsCarryBars(cardCount: browser.cards(in: space).count)
     }
 
     /// Whether the window's own address bar stands along the top of its
-    /// page: while the address bar is on top, unless a split's cards carry
+    /// page: while the address bar is on top, unless the cards carry
     /// theirs.
     var showsWindowTopBar: Bool {
         showsPageCardBars && !presentsSplitBars
@@ -44,7 +49,7 @@ extension BrowserRootModel {
     /// gives them.
     var windowControlsCenterOverCards: CGFloat? {
         guard presentsSplitBars else { return nil }
-        return BrowserPageBarMetrics.pageCardCenterY(in: .device(windowCornerRadius: nil))
+        return addressBarPlacement.cardBar.metrics.cardCenterY(in: .device(windowCornerRadius: nil))
     }
 
     /// What every card's bar in a split needs from this window.
@@ -56,6 +61,7 @@ extension BrowserRootModel {
             fieldFrames: pageBarFieldFrames,
             windowControlsOverLeadingCard: windowControlsStandOverPage(in: layoutDirection),
             opensFromOwnField: showsPageCardBars,
+            style: addressBarPlacement.cardBar,
             isSidebarDocked: presentation.reservesSidebarWidth,
             sidebarOnRight: sidebarOnRight,
             sidebarToggleAction: presentation.sidebarToggleAction,

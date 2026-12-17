@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The address field in a page card's bar: the card's own page, its lock,
 /// address, Copy URL, reload and Site Controls, dressed as the sidebar's field
-/// is. A click anywhere on it opens the window's command palette over it,
+/// is. Undressed, Copy Link stands before the address and reload leaves the
+/// field for the bar's navigation. A click anywhere on it opens the window's command palette over it,
 /// which is where the address is edited.
 struct BrowserPageCardAddressField: View {
     // MARK: - Static Variables
@@ -22,6 +23,9 @@ struct BrowserPageCardAddressField: View {
     let isUnderPalette: Bool
     /// Where the field reports its frame for the palette to drop out of.
     let fieldFrames: BrowserPageBarFieldFrames
+    /// Whether the field wears the address field's own surface, or lies on
+    /// the bar as plain text that the pointer highlights.
+    var isDressed = true
     let activate: () -> Void
 
     /// Whether the field is wide enough to show Copy URL beside Site Controls.
@@ -37,17 +41,11 @@ struct BrowserPageCardAddressField: View {
     var body: some View {
         HStack(spacing: Self.metrics.contentSpacing) {
             leadingControl
-            BrowserAddressContent(
-                text: .constant(address),
-                isEditing: .constant(false),
-                displayAddress: page?.live.displayAddress ?? tab?.displayAddress,
-                activate: activate,
-                editorAccessibilityLabel: "Page address",
-                editorAccessibilityIdentifier: "page-card-address",
-                summaryAccessibilityIdentifier: "page-card-address-display",
-                display: BrowserDeviceAppearanceStore.shared.address.display,
-                submit: {}
-            )
+            if isDressed {
+                addressContent
+            } else {
+                linkedAddress
+            }
             HStack(spacing: Self.metrics.accessorySpacing) {
                 if let page, page.credentialHeldSaveCandidate != nil {
                     BrowserAddressSavePasswordButton(page: page)
@@ -55,7 +53,7 @@ struct BrowserPageCardAddressField: View {
                 if let copyURLPage {
                     BrowserAddressCopyURLButton(page: copyURLPage)
                 }
-                if let page {
+                if isDressed, let page {
                     BrowserReloadControl(
                         isLoading: page.live.isLoading,
                         isDeveloperMode: page.isDeveloperModeEnabled,
@@ -72,14 +70,10 @@ struct BrowserPageCardAddressField: View {
                 }
             }
         }
-        .browserAddressFieldSurface(
-            metrics: Self.metrics,
-            progress: 0,
-            progressProvider: { [page] in page?.estimatedProgress ?? 0 },
-            isLoading: page?.live.isLoading == true,
-            isEditing: false,
-            branding: space?.settings.look,
-            activate: activate
+        .modifier(
+            BrowserPageCardAddressFieldDress(
+                isDressed: isDressed, isHovering: isHovering, page: page, branding: space?.settings.look,
+                activate: activate)
         )
         // Fades as the palette's surface grows out of it, and back as the
         // palette shrinks into it, at the sidebar field's pace.
@@ -107,6 +101,54 @@ struct BrowserPageCardAddressField: View {
         }
     }
 
+    private var addressContent: some View {
+        BrowserAddressContent(
+            text: .constant(address),
+            isEditing: .constant(false),
+            displayAddress: page?.live.displayAddress ?? tab?.displayAddress,
+            activate: activate,
+            editorAccessibilityLabel: "Page address",
+            editorAccessibilityIdentifier: "page-card-address",
+            summaryAccessibilityIdentifier: "page-card-address-display",
+            display: BrowserDeviceAppearanceStore.shared.address.display,
+            submit: {}
+        )
+    }
+
+    /// The plain field's address with Copy Link just before it: the two stay
+    /// together, centered, while the address fits, and the address takes the
+    /// rest of the field once it does not.
+    private var linkedAddress: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                copyLinkButton
+                addressContent.fixedSize(horizontal: true, vertical: false)
+            }
+            HStack(spacing: 0) {
+                copyLinkButton
+                addressContent
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// Copies the page's link as the developer toolbar's Copy Link does,
+    /// once the page has an address to copy.
+    @ViewBuilder
+    private var copyLinkButton: some View {
+        if let page, page.live.documentURL != nil {
+            Button("Copy Link", systemImage: "link", action: page.copyDeveloperPageLink)
+                .labelStyle(.iconOnly)
+                .buttonStyle(
+                    CrestChromeButtonStyle(
+                        controlSize: CGSize(width: 28, height: BrowserPageBarMetrics.compactCard.fieldHeight))
+                )
+                .foregroundStyle(.secondary)
+                .help("Copy Link")
+                .accessibilityIdentifier("page-card-copy-link")
+        }
+    }
+
     /// The certificate button for a live site, else the lock or the search
     /// glyph in its place.
     @ViewBuilder
@@ -131,7 +173,7 @@ struct BrowserPageCardAddressField: View {
     /// button on, the field has room for it or the pointer is over it, and
     /// the page has an address to copy.
     private var copyURLPage: BrowserPage? {
-        guard BrowserDeviceAppearanceStore.shared.address.showsCopyURLButton,
+        guard isDressed, BrowserDeviceAppearanceStore.shared.address.showsCopyURLButton,
             isHovering || hasRoomForCopyURLButton,
             let page, page.live.documentURL != nil
         else { return nil }
@@ -146,5 +188,51 @@ struct BrowserPageCardAddressField: View {
         return BrowserSiteControlConfiguration(
             page: page, space: space, selectedTabID: tab?.id,
             presentationChanged: { _ in }, contextMenuPresentationChanged: { _ in })
+    }
+}
+
+/// What the card's field lies on: the address field's own surface, with the
+/// tint that fills as the page loads, or, undressed, plain text on the bar
+/// that the pointer highlights. Either way a click where nothing inside the
+/// field takes it opens the palette.
+private struct BrowserPageCardAddressFieldDress: ViewModifier {
+    // MARK: - Static Variables
+
+    private static let metrics = BrowserSidebarAddressFieldMetrics.pointer
+
+    // MARK: - Variables
+
+    let isDressed: Bool
+    let isHovering: Bool
+    let page: BrowserPage?
+    let branding: SpaceBranding?
+    let activate: () -> Void
+
+    // MARK: - Actions - Drawing
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isDressed {
+            content.browserAddressFieldSurface(
+                metrics: Self.metrics,
+                progress: 0,
+                progressProvider: { [page] in page?.estimatedProgress ?? 0 },
+                isLoading: page?.live.isLoading == true,
+                isEditing: false,
+                branding: branding,
+                activate: activate
+            )
+        } else {
+            content
+                .padding(.horizontal, Self.metrics.horizontalPadding)
+                .frame(height: BrowserPageBarMetrics.compactCard.fieldHeight)
+                .background {
+                    Color.clear
+                        .crestInteractiveSurface(isSelected: false, isHovering: isHovering)
+                        .contentShape(Rectangle())
+                        .onTapGesture(perform: activate)
+                        .accessibilityHidden(true)
+                }
+        }
     }
 }

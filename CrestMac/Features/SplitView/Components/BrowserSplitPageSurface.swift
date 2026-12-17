@@ -96,10 +96,11 @@ struct BrowserSplitPageSurface: View {
                     isCoveredByChrome: { isCoveredByChrome($0) },
                     onFocusRequest: { if isSelectedSpace { model.focusSplitCard(member.id) } },
                     // A split's cards carry their own bars while the address
-                    // bar is on top, as a Quick Window does; a lone card's
-                    // address bar is the window's, and in the sidebar
-                    // placement the sidebar's serves every card.
-                    cardBar: displayMembers.count > 1 && model.showsPageCardBars
+                    // bar is on top, as a Quick Window does, and so does a
+                    // lone card with the compact address bar; otherwise a
+                    // lone card's address bar is the window's, and in the
+                    // sidebar placement the sidebar's serves every card.
+                    cardBar: model.addressBarPlacement.cardsCarryBars(cardCount: displayMembers.count)
                         ? model.pageCardBarContext(reduceMotion: reduceMotion, layoutDirection: layoutDirection) : nil,
                     isFocused: isFocused,
                     isLeadingCard: member.id == displayMembers.first?.id

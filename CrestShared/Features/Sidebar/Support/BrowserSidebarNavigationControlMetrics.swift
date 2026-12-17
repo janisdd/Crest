@@ -132,6 +132,25 @@ struct BrowserSidebarNavigationControlMetrics: Equatable, Sendable {
         narrowing: nil
     )
 
+    /// The compact address bar's slim bar inside a card: wide, short targets
+    /// with smaller glyphs, leaving room above and below them in the bar.
+    static let compactPageBar = BrowserSidebarNavigationControlMetrics(
+        controlSpacing: 0,
+        leadingSpacerMinimum: 0,
+        controlSize: CGSize(width: 32, height: 24),
+        reloadMenuControlSize: CGSize(width: 14, height: 24),
+        historySymbolFont: .system(size: 13, weight: .regular),
+        reloadSymbolPointSize: 13,
+        leadingInset: 0,
+        trailingInset: 0,
+        barHeight: pointer.barHeight,
+        growsWithContent: false,
+        accessibilityVerticalPadding: 0,
+        windowControlsClearance: nil,
+        leadingAccessoryClearance: nil,
+        narrowing: nil
+    )
+
     /// A touch shell: touch targets, a symmetric gutter, and a strip that
     /// grows with the reader's text.
     static let touch = BrowserSidebarNavigationControlMetrics(

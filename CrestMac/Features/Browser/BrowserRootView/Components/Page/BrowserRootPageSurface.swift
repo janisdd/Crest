@@ -60,9 +60,10 @@ struct BrowserRootPageSurface: View, @MainActor Equatable {
         !isSelectedSpace && model.pages.requiresStartPageOnEntry(to: space)
     }
 
-    /// Whether the address bar is on top, where a lone page's card stands
-    /// below the window's top section.
-    private var isAddressBarOnTop: Bool { model.showsPageCardBars }
+    /// Whether a lone page's card stands below the window's top section, as
+    /// it does with the address bar on top, unless the card carries its own
+    /// bar.
+    private var bandsLoneCard: Bool { model.addressBarPlacement.bandsLoneCard }
 
     private var pageSurfacePresentation: BrowserPageSurfacePresentation {
         if previewsStartPage, !model.spaceAccess.isLocked(space) {
@@ -137,7 +138,7 @@ struct BrowserRootPageSurface: View, @MainActor Equatable {
                 placeholderIndex: placeholderIndex,
                 tabPromotionNamespace: tabPromotionNamespace,
                 shortcuts: shortcuts,
-                bandsLoneCard: isAddressBarOnTop
+                bandsLoneCard: bandsLoneCard
             )
         } else {
             BrowserRootDetailSurface(
@@ -149,7 +150,7 @@ struct BrowserRootPageSurface: View, @MainActor Equatable {
                 completedNavigationCount: surfacePage?.completedNavigationCount ?? 0,
                 hasSelectedSpace: true,
                 handleWebContentInteraction: model.chrome.handleWebContentInteraction,
-                topSection: isAddressBarOnTop ? BrowserPageBarMetrics.topSectionHeight : 0,
+                topSection: bandsLoneCard ? BrowserPageBarMetrics.topSectionHeight : 0,
                 content: Group {
                     if model.spaceAccess.isLocked(space) {
                         BrowserSpaceAccessView(

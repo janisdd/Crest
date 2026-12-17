@@ -1,7 +1,8 @@
 namespace CrestCore.Contracts;
 
 /// Where a window shows a page's address, navigation and site controls: in the
-/// sidebar, or in a bar along the top of every page's card, as the Mac's
+/// sidebar, in a bar along the top of every page's card, or in a slim bar
+/// inside every page's card, as the Mac's
 /// `BrowserAddressBarPlacement`. The device store spells a placement as its
 /// `Name`, so a name never changes, and a placement travels as its index in
 /// `All`, so `All` is append-only.
@@ -10,12 +11,18 @@ public sealed class AddressBarPlacement {
 
     /// The sidebar holds the navigation strip, the address field and the
     /// pinned extensions above the tabs.
-    public static readonly AddressBarPlacement Sidebar = new(name: "sidebar", title: "Sidebar", showsBarInPageCards: false);
+    public static readonly AddressBarPlacement Sidebar = new(name: "sidebar", title: "Sidebar", showsBarInPageCards: false,
+        lonePageCarriesCardBar: false);
     /// Every page's card carries the bar along its top edge, one bar per card
     /// in a split, and the sidebar keeps only what is not the page's.
-    public static readonly AddressBarPlacement Top = new(name: "top", title: "Top", showsBarInPageCards: true);
+    public static readonly AddressBarPlacement Top = new(name: "top", title: "Top", showsBarInPageCards: true,
+        lonePageCarriesCardBar: false);
+    /// Every page's card, a lone one too, carries a slim bar inside its top
+    /// edge, and the sidebar keeps only what is not the page's.
+    public static readonly AddressBarPlacement Compact = new(name: "compact", title: "Compact", showsBarInPageCards: true,
+        lonePageCarriesCardBar: true);
 
-    public static IReadOnlyList<AddressBarPlacement> All { get; } = [Sidebar, Top];
+    public static IReadOnlyList<AddressBarPlacement> All { get; } = [Sidebar, Top, Compact];
 
     #endregion
 
@@ -31,14 +38,19 @@ public sealed class AddressBarPlacement {
     /// leaves out its navigation strip, address field and pinned extensions.
     public bool ShowsBarInPageCards { get; }
 
+    /// Whether a lone page's card carries its own bar inside it, as a split's
+    /// cards do, rather than the window's bar standing above it.
+    public bool LonePageCarriesCardBar { get; }
+
     #endregion
 
     #region Constructors
 
-    private AddressBarPlacement(string name, string title, bool showsBarInPageCards) {
+    private AddressBarPlacement(string name, string title, bool showsBarInPageCards, bool lonePageCarriesCardBar) {
         Name = name;
         Title = title;
         ShowsBarInPageCards = showsBarInPageCards;
+        LonePageCarriesCardBar = lonePageCarriesCardBar;
     }
 
     #endregion

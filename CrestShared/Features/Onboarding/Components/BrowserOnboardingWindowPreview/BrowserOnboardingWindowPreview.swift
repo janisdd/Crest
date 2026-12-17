@@ -16,8 +16,8 @@ struct BrowserOnboardingWindowPreview<Page: View>: View {
     var spaceIcons: BrowserSpaceIconDisplay? = nil
     /// The look the other Spaces in the switcher wear, or nil for their own.
     var companionLook: SetupLook? = nil
-    /// Where the window shows the address: in the sidebar, or in a bar along
-    /// the top of the page card.
+    /// Where the window shows the address: in the sidebar, in a bar along the
+    /// top of the page card, or in a slim bar inside it.
     var addressBarPlacement = BrowserAddressBarPlacement.sidebar
     @ViewBuilder let page: Page
 
@@ -57,12 +57,17 @@ struct BrowserOnboardingWindowPreview<Page: View>: View {
     private var pageCard: some View {
         let shape = RoundedRectangle(cornerRadius: BrowserChromeLayout.pageCornerRadius, style: .continuous)
         return VStack(spacing: 0) {
-            if addressBarPlacement.showsBarInPageCards {
+            if addressBarPlacement.bandsLoneCard {
                 cardBar
             }
-            ZStack {
-                Rectangle().fill(CrestBrandPalette.paper)
-                page
+            VStack(spacing: 0) {
+                if addressBarPlacement.lonePageCarriesCardBar {
+                    compactCardBar
+                }
+                ZStack {
+                    Rectangle().fill(CrestBrandPalette.paper)
+                    page
+                }
             }
             .clipShape(shape)
             .background { shape.fill(CrestBrandPalette.paper).crestElevation(.page) }
@@ -86,6 +91,31 @@ struct BrowserOnboardingWindowPreview<Page: View>: View {
         // The page's own frame inset stands above the bar; the same room
         // below it parts the bar from the card.
         .padding(.bottom, BrowserChromeLayout.pageFrameInset)
+        .accessibilityHidden(true)
+    }
+
+    /// The slim bar inside a lone page's card with the compact address bar:
+    /// back, forward and reload, then the address as plain text, parted from
+    /// the page by a hairline.
+    private var compactCardBar: some View {
+        let metrics = BrowserPageBarMetrics.compactCard
+        return HStack(spacing: metrics.spacing) {
+            Image(systemName: "chevron.left")
+            Image(systemName: "chevron.right").opacity(0.45)
+            Image(systemName: "arrow.clockwise")
+            Spacer(minLength: 0)
+            Text(verbatim: "example.com").font(.subheadline).lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .font(.system(size: BrowserChromeLayout.sidebarNavigationSymbolPointSize, weight: .medium))
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, metrics.leadingPadding + 4)
+        .frame(height: metrics.height)
+        .background(CrestBrandPalette.paper)
+        .overlay(alignment: .bottom) {
+            CrestBrandTheme.line.frame(height: CrestLayout.hairline)
+        }
+        .environment(\.colorScheme, .light)
         .accessibilityHidden(true)
     }
 

@@ -15,6 +15,8 @@ struct BrowserPageCardBarContext {
     /// the address bar on top. In the sidebar placement the window's field in
     /// the sidebar stays the palette's.
     let opensFromOwnField: Bool
+    /// How the cards' bars are drawn, as the address bar's placement says.
+    let style: BrowserPageCardBarStyle
     /// Whether the sidebar is docked, which keeps its toggle at its foot
     /// rather than in the leading card's bar.
     let isSidebarDocked: Bool
@@ -65,7 +67,7 @@ struct BrowserPageCardBar: View {
 
     var body: some View {
         BrowserPageBar(
-            metrics: .pageCard,
+            metrics: context.style.metrics,
             windowControlsClearance: windowControlsClearance,
             // Back, forward and their history menus focus this card before
             // they act, from the keyboard or accessibility as from a click.
@@ -75,7 +77,8 @@ struct BrowserPageCardBar: View {
                     if let tabID = tab?.id { focusCard(tabID) }
                 },
                 showHistory: context.showHistory),
-            branding: space?.settings.look
+            branding: space?.settings.look,
+            liesOnSpaceColor: context.style.dressesField
         ) {
             BrowserPageCardAddressField(
                 page: page,
@@ -84,6 +87,7 @@ struct BrowserPageCardBar: View {
                 pages: pages,
                 isUnderPalette: isFocused && context.opensFromOwnField && context.isPaletteShown(),
                 fieldFrames: context.fieldFrames,
+                isDressed: context.style.dressesField,
                 activate: openLocation
             )
         } extensions: {
@@ -102,19 +106,37 @@ struct BrowserPageCardBar: View {
                 .help(context.sidebarToggleAction.title)
                 .accessibilityIdentifier("page-card-sidebar-toggle")
             }
+        } navigationAccessory: {
+            // The plain field leaves reload beside back and forward.
+            if !context.style.dressesField, let page {
+                BrowserReloadControl(
+                    isLoading: page.live.isLoading,
+                    isDeveloperMode: page.isDeveloperModeEnabled,
+                    reloadOrStop: { page.performReload(.standard) },
+                    reload: { page.performReload(.standard) },
+                    reloadFromOrigin: { page.performReload(.fromOrigin) },
+                    clearCookiesAndReload: { await page.clearSiteData(.siteData) },
+                    reloadControlSize: context.style.metrics.navigation.controlSize,
+                    menuControlSize: context.style.metrics.navigation.reloadMenuControlSize,
+                    symbolPointSize: context.style.metrics.navigation.reloadSymbolPointSize
+                )
+            }
         }
         .opacity(isFocused ? 1 : CrestOpacity.unfocusedChrome)
         // An extension popup nothing was clicked for opens at the focused
         // card's tile or Site Controls, ahead of the window's own and the
         // other cards'.
         .environment(\.browserExtensionAnchorStanding, isFocused ? .focusedCard : .unfocusedCard)
-        .modifier(SpaceColorScheme(branding: space?.settings.look))
+        .modifier(
+            BrowserPageCardBarColorScheme(
+                liesOnSpaceColor: context.style.dressesField, branding: space?.settings.look)
+        )
         .background {
             // Only the bar's empty parts act as the title bar. Its controls
             // keep their own presses.
             BrowserWindowTitleBarSurface()
         }
-        .background(barColor)
+        .background { barGround }
         .onGeometryChange(for: Bool.self) {
             $0.size.width >= widthForSidebarToggle
         } action: { hasRoom in
@@ -128,9 +150,20 @@ struct BrowserPageCardBar: View {
         .accessibilityIdentifier(tab.map { "page-card-bar-\($0.id.uuidString)" } ?? "page-card-bar")
     }
 
-    /// The Space's own color, as the windows show it now.
-    private var barColor: Color {
-        space?.settings.look.shown.backgroundColor.color ?? .clear
+    /// What the bar lies on: the Space's own color, as the windows show it
+    /// now, or with a plain field the page's own ground, parted from the
+    /// page by a hairline.
+    @ViewBuilder
+    private var barGround: some View {
+        if context.style.dressesField {
+            space?.settings.look.shown.backgroundColor.color ?? .clear
+        } else {
+            CrestBrandTheme.canvas
+                .overlay(alignment: .bottom) {
+                    CrestBrandTheme.line
+                        .frame(height: CrestLayout.hairline)
+                }
+        }
     }
 
     /// The room the leading card leaves for the window's buttons where they
@@ -143,7 +176,7 @@ struct BrowserPageCardBar: View {
             .pageInsets(docked: context.isSidebarDocked, direction: layoutDirection).leading
         return max(
             0,
-            BrowserPageBarMetrics.windowControlsClearance - frameLeading - BrowserPageBarMetrics.pageCard.leadingPadding
+            BrowserPageBarMetrics.windowControlsClearance - frameLeading - context.style.metrics.leadingPadding
         )
     }
 
@@ -157,10 +190,13 @@ struct BrowserPageCardBar: View {
     }
 
     private var widthForSidebarToggle: CGFloat {
-        let metrics = BrowserPageBarMetrics.pageCard
+        let metrics = context.style.metrics
+        let reloadWidth =
+            context.style.dressesField
+            ? 0 : metrics.navigation.controlSize.width + metrics.navigation.reloadMenuControlSize.width
         return metrics.leadingPadding + windowControlsClearance + BrowserPageBarMetrics.sidebarToggleSize.width
-            + metrics.spacing + BrowserPageBarNavigation.width + metrics.spacing + metrics.fieldMinimumWidth
-            + metrics.trailingPadding
+            + metrics.spacing + BrowserPageBarNavigation.width(metrics.navigation) + reloadWidth + metrics.spacing
+            + metrics.fieldMinimumWidth + metrics.trailingPadding
     }
 
     /// The page this bar belongs to, as VoiceOver names it: its title, or its
@@ -196,5 +232,21 @@ struct BrowserPageCardBar: View {
         }
         let chrome = context.chrome
         Task { @MainActor in chrome.openLocation(address) }
+    }
+}
+
+/// The scheme a card's bar reads in: the Space's while it lies on the
+/// Space's color, else the window's own, as the page's ground is.
+private struct BrowserPageCardBarColorScheme: ViewModifier {
+    let liesOnSpaceColor: Bool
+    let branding: SpaceBranding?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if liesOnSpaceColor {
+            content.modifier(SpaceColorScheme(branding: branding))
+        } else {
+            content
+        }
     }
 }

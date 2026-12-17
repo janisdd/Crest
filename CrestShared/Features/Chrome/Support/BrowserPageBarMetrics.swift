@@ -40,12 +40,18 @@ struct BrowserPageBarMetrics: Equatable, Sendable {
         height: 48, topPadding: 6, bottomPadding: 6, leadingPadding: 8, trailingPadding: 8, spacing: 8,
         fieldHeight: BrowserChromeLayout.addressHeight, fieldMinimumWidth: 130, widthBeforeExtensions: 300)
 
-    /// Where the bar of a split's card is centred, down from the top of the
+    /// The slim bar inside every card with the compact address bar: the
+    /// address as plain text, and short controls with room above and below.
+    static let compactCard = BrowserPageBarMetrics(
+        height: 32, topPadding: 4, bottomPadding: 4, leadingPadding: 6, trailingPadding: 6, spacing: 6,
+        fieldHeight: 24, fieldMinimumWidth: 130, widthBeforeExtensions: 300, navigation: .compactPageBar)
+
+    /// Where the bar a card carries is centred, down from the top of the
     /// window: the cards stand inside the window's frame, and their bars
     /// inside the cards' seams.
-    static func pageCardCenterY(in appearance: BrowserChromeAppearance) -> CGFloat {
+    func cardCenterY(in appearance: BrowserChromeAppearance) -> CGFloat {
         let cardTop = appearance.borderless ? 0 : appearance.frameWidth + appearance.seamWidth
-        return cardTop + pageCard.height / 2
+        return cardTop + height / 2
     }
 
     /// The room above and below the window's address field along the top of
@@ -75,4 +81,6 @@ struct BrowserPageBarMetrics: Equatable, Sendable {
     /// The width the field keeps before pinned extensions show beside it, so
     /// its address stays readable.
     let widthBeforeExtensions: CGFloat
+    /// Back, forward and reload as the bar draws them.
+    var navigation = BrowserSidebarNavigationControlMetrics.pageBar
 }
