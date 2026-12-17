@@ -165,14 +165,14 @@ struct BrowserPageCardBar: View {
     }
 
     /// What the bar lies on: the Space's own color, as the windows show it
-    /// now, or with a plain field the page's own ground, parted from the
-    /// page by a hairline.
+    /// now, or with a plain field the page bar's neutral grey, parted from
+    /// the page by a hairline.
     @ViewBuilder
     private var barGround: some View {
         if context.style.dressesField {
             space?.settings.look.shown.backgroundColor.color ?? .clear
         } else {
-            CrestBrandTheme.canvas
+            CrestBrandTheme.pageBar
                 .overlay(alignment: .bottom) {
                     CrestBrandTheme.line
                         .frame(height: CrestLayout.hairline)

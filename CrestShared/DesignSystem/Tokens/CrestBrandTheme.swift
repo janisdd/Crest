@@ -46,6 +46,11 @@ enum CrestBrandTheme {
     static let surfaceLightComponents = CrestBrandPalette.paperComponents
     static let surfaceDarkComponents = CrestBrandPalette.charcoalComponents
 
+    /// A neutral grey, lighter than charcoal in the dark, so a bar along the
+    /// top of a page stands apart from the page under it.
+    static let pageBarLightComponents = CrestColorComponents(red: 245, green: 245, blue: 245)
+    static let pageBarDarkComponents = CrestColorComponents(red: 69, green: 69, blue: 69)
+
     /// Small caps labels: gold on cream (4.6:1), butter on cinder.
     static let labelLightComponents = CrestBrandPalette.goldComponents
     static let labelDarkComponents = CrestBrandPalette.butterComponents
@@ -76,6 +81,9 @@ enum CrestBrandTheme {
     static let canvas = dynamic(light: canvasLightComponents, dark: canvasDarkComponents)
     /// A raised card or panel on the canvas: paper, or charcoal in the dark.
     static let surface = dynamic(light: surfaceLightComponents, dark: surfaceDarkComponents)
+    /// The compact address bar inside a page's card: neutral grey in both
+    /// schemes.
+    static let pageBar = dynamic(light: pageBarLightComponents, dark: pageBarDarkComponents)
     /// A flyout floating over a page or the window: paper in the light,
     /// charcoal in the dark, opaque so nothing behind it shows through.
     static let flyout = dynamic(light: surfaceLightComponents, dark: CrestBrandPalette.charcoalComponents)

@@ -111,7 +111,7 @@ struct BrowserOnboardingWindowPreview<Page: View>: View {
         .foregroundStyle(.secondary)
         .padding(.horizontal, metrics.leadingPadding + 4)
         .frame(height: metrics.height)
-        .background(CrestBrandPalette.paper)
+        .background(CrestBrandTheme.pageBar)
         .overlay(alignment: .bottom) {
             CrestBrandTheme.line.frame(height: CrestLayout.hairline)
         }
