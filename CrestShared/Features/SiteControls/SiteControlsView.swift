@@ -91,7 +91,7 @@ private struct SiteControlsDragOverlay: View {
 
 /// The root of Site Controls, top to bottom: who the page is, then cards an
 /// even gap apart with no labels over them: the actions on top, what waits on
-/// the person, the page's extensions, blocking, toggles, and last one card of
+/// the person, Developer Mode, the page's extensions, blocking, toggles, and last one card of
 /// zoom and the rows that open pages.
 private struct SiteControlsRoot<ExtensionTiles: View>: View {
     let model: SiteControlsModel
@@ -108,6 +108,9 @@ private struct SiteControlsRoot<ExtensionTiles: View>: View {
             SiteControlsActionRow(model: model)
             if let item = SiteControlsWaitingItem.Content(model: model) {
                 SiteControlsWaitingItem(model: model, content: item)
+            }
+            if let developerMode = model.platform.developerMode {
+                SiteControlsWaitingItem(model: model, content: .init(developerMode: developerMode))
             }
             if model.platform.offersExtensions {
                 extensionTiles()

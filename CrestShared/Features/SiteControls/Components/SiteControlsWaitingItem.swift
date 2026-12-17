@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// What waits on the person, under the actions: a permission request with
-/// Deny and Allow, a blocked pop-up with Allow, or Developer Mode with Turn
-/// Off. It is there only while something waits, on the same surface as the
-/// tiles around it.
+/// Deny and Allow or a blocked pop-up with Allow, there only while something
+/// waits; and Developer Mode with Turn On or Turn Off, always there where the
+/// platform has it. Each is on the same surface as the tiles around it.
 struct SiteControlsWaitingItem: View {
     // MARK: - Types
 
@@ -11,6 +11,8 @@ struct SiteControlsWaitingItem: View {
     @MainActor
     struct Content {
         let symbol: String
+        /// Whether the symbol's circle is lit, as it is for whatever waits.
+        var symbolIsOn = true
         let title: Text
         let detail: Text
         var deny: Button?
@@ -36,8 +38,6 @@ struct SiteControlsWaitingItem: View {
                 self.init(permission: request, model: model)
             } else if let notice = model.page.blockedPopupNotice {
                 self.init(popup: notice, model: model)
-            } else if let developerMode = model.platform.developerMode {
-                self.init(developerMode: developerMode)
             } else {
                 return nil
             }
@@ -98,16 +98,31 @@ struct SiteControlsWaitingItem: View {
             identifier = "blocked-popup-site-control-notice"
         }
 
-        private init(developerMode: SiteControlsDeveloperMode) {
+        /// Developer Mode for the page, with Turn Off while it is on and Turn
+        /// On while it is off.
+        init(developerMode: SiteControlsDeveloperMode) {
             symbol = "hammer"
-            title = Text("Developer Mode is on")
-            detail =
-                developerMode.isAutomatic ? Text("On by itself for this address") : Text("The developer toolbar shows")
-            primary = Button(
-                title: String(localized: "Turn Off"), isPrimary: false,
-                accessibilityLabel: Text("Turn Off Developer Mode"),
-                identifier: "site-developer-mode-off", action: developerMode.turnOff)
             identifier = "site-developer-mode"
+            symbolIsOn = developerMode.isOn
+            if developerMode.isOn {
+                title = Text("Developer Mode is on")
+                detail =
+                    developerMode.isAutomatic
+                    ? Text("On by itself for this address") : Text("The developer toolbar shows")
+                primary = Button(
+                    title: String(localized: "Turn Off"), isPrimary: false,
+                    accessibilityLabel: Text("Turn Off Developer Mode"),
+                    identifier: "site-developer-mode-off"
+                ) { developerMode.setOn(false) }
+            } else {
+                title = Text("Developer Mode is off")
+                detail = Text("Shows the developer toolbar")
+                primary = Button(
+                    title: String(localized: "Turn On"), isPrimary: false,
+                    accessibilityLabel: Text("Turn On Developer Mode"),
+                    identifier: "site-developer-mode-on"
+                ) { developerMode.setOn(true) }
+            }
         }
     }
 
@@ -121,7 +136,7 @@ struct SiteControlsWaitingItem: View {
     var body: some View {
         VStack(alignment: .leading, spacing: CrestSpacing.small - 2) {
             HStack(spacing: CrestSpacing.small + 2) {
-                SiteControlsSymbolCircle(symbol: content.symbol, isOn: true)
+                SiteControlsSymbolCircle(symbol: content.symbol, isOn: content.symbolIsOn)
                 VStack(alignment: .leading, spacing: 1) {
                     content.title
                         .font(metrics.rowFont.weight(.semibold))

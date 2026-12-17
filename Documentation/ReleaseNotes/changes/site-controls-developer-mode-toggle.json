@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "id": "site-controls-developer-mode-toggle",
+      "category": "improved",
+      "message": "Site Controls always offer Developer Mode, so you can turn it on there as well as off.",
+      "platforms": ["mac"]
+    }
+  ]
+}

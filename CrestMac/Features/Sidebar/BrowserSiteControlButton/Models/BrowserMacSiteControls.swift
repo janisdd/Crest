@@ -29,10 +29,9 @@ final class BrowserMacSiteControls: SiteControlsPlatform {
 
     var developerMode: SiteControlsDeveloperMode? {
         let page = configuration.page
-        guard page.isDeveloperModeEnabled else { return nil }
-        return SiteControlsDeveloperMode(isAutomatic: page.isDeveloperModeAutomatic) {
-            page.setDeveloperToolbarVisible(false)
-        }
+        return SiteControlsDeveloperMode(
+            isOn: page.isDeveloperModeEnabled, isAutomatic: page.isDeveloperModeAutomatic,
+            setOn: page.setDeveloperToolbarVisible)
     }
 
     var engineChoice: SiteControlsEngineChoice? {

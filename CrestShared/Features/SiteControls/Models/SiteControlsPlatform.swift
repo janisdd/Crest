@@ -26,13 +26,16 @@ struct SiteControlActionState: Equatable {
     var shortTitle: LocalizedStringResource?
 }
 
-/// Developer Mode while it is on for the page, which waits under the actions
-/// with a way to turn it off.
+/// Developer Mode for the page, which sits under the actions with a way to
+/// turn it on or off.
 struct SiteControlsDeveloperMode {
+    /// Whether Developer Mode is on for the page.
+    let isOn: Bool
     /// Whether the page's address turned it on by itself, as a local
     /// development address does.
     let isAutomatic: Bool
-    let turnOff: @MainActor () -> Void
+    /// Turns Developer Mode on or off for the page.
+    let setOn: @MainActor (Bool) -> Void
 }
 
 /// The engines a site can open in, offered while the device registered more
@@ -90,8 +93,8 @@ protocol SiteControlsPlatform: AnyObject {
     /// Shows the page's certificate, or nil where the platform has no panel
     /// for one or the engine gave none to show.
     var certificateReview: (@MainActor () -> Void)? { get }
-    /// Developer Mode while it is on for the page; nil while it is off or
-    /// where the platform has none.
+    /// Developer Mode for the page, on or off; nil where the platform has
+    /// none.
     var developerMode: SiteControlsDeveloperMode? { get }
     /// The engines the site can open in, or nil with only one.
     var engineChoice: SiteControlsEngineChoice? { get }
