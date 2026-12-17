@@ -18,9 +18,10 @@ public sealed class Durability {
     /// that waits less: for what a page reports about the document it already
     /// shows, which some pages do without end.
     public static readonly Durability Deferred = new(waitsForDisk: false, delay: TimeSpan.FromSeconds(10));
-    /// Saved by the storage worker minutes after, or with a newer journal saved
-    /// before: for the cloud's word that it saved an upload, which it gives
-    /// again once a crash loses it.
+    /// Saved by the storage worker minutes after, or with a newer journal or
+    /// session saved before: for the cloud's word that it saved an upload,
+    /// which it gives again once a crash loses it, and for a title or icon a
+    /// page gave the document it already shows, which it reports again.
     public static readonly Durability Eventual = new(waitsForDisk: false, delay: TimeSpan.FromMinutes(5));
     /// Saved before the revision is published; a failed save refuses the commit.
     public static readonly Durability BeforeReturn = new(waitsForDisk: true, delay: TimeSpan.Zero);

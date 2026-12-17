@@ -1,0 +1,9 @@
+{
+  "entries": [
+    {
+      "id": "title-saves-less-often",
+      "category": "improved",
+      "message": "Pages that keep changing their title or icon, such as chats with unread counts or timers, no longer make Crest save your tabs every few seconds."
+    }
+  ]
+}

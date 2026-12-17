@@ -107,13 +107,18 @@ public sealed class SettingsFootnote {
     public static readonly SettingsFootnote EachSpaceKeepsPrivacy = new(name: "eachSpaceKeepsPrivacy",
         text: "Each Space keeps its own history and site permissions.", platforms: DevicePlatform.All);
 
+    /// What the new storage format needs, and what it means for older builds.
+    public static readonly SettingsFootnote SessionTables = new(name: "sessionTables",
+        text: "The new storage format saves only what changed. It requires Never Sync. Older versions of Crest can’t read it: turn it off before you open your tabs in one.",
+        platforms: DevicePlatform.All);
+
     public static IReadOnlyList<SettingsFootnote> All { get; } = [
         SpellingAppliesAfterRestart, LocalPages, TranslationLanguagesInSystemSettings, TranslationLanguagesInTranslateApp,
         PeekClicksAndDrags, PeekClicks, PeekClicksWithCtrl, LinkRoutes, RedditIsPublic, DataPortabilityExclusions,
         DefaultSearchPerDevice, DragsPaletteSections, MovesPaletteSectionsWithArrows, LearnedChoicesStay,
         CustomFilterListsSubscribe, CustomFiltersWithBlockElement, CustomFiltersPlain,
         BlockingSitesFromPageMenu, BlockingSitesFromSiteControls, SuperCopy, LookAndFeelStaysOnDevice,
-        SearchSuggestionsSendTyping, DownloadRecordsStay, LocksInBackground, EachSpaceKeepsPrivacy
+        SearchSuggestionsSendTyping, DownloadRecordsStay, LocksInBackground, EachSpaceKeepsPrivacy, SessionTables
     ];
 
     #endregion

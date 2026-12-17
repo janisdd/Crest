@@ -32,6 +32,10 @@ internal sealed class CloudSyncControl {
     /// How many records the stored session's journal holds waiting to upload,
     /// read without the control's lock: the journal keeps a lock of its own.
     private readonly Func<int> pendingUploads;
+    /// Whether the session file keeps its session in tables, which keeps the
+    /// device from syncing again until it no longer does; read without the
+    /// control's lock, as the file keeps a lock of its own.
+    private readonly Func<bool> usesSessionTables;
 
     internal bool IsEnabled { get; set; } = true;
     internal bool CanReachCloud { get; set; }
@@ -67,7 +71,8 @@ internal sealed class CloudSyncControl {
 
     #region Constructors
 
-    public CloudSyncControl(CloudTransportStore transport, IClock clock, Func<bool> seedIsDisposable, Func<int> pendingUploads) {
+    public CloudSyncControl(CloudTransportStore transport, IClock clock, Func<bool> seedIsDisposable, Func<int> pendingUploads,
+        Func<bool>? usesSessionTables = null) {
         ArgumentNullException.ThrowIfNull(transport);
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(seedIsDisposable);
@@ -76,6 +81,7 @@ internal sealed class CloudSyncControl {
         Clock = clock;
         SeedIsDisposable = seedIsDisposable;
         this.pendingUploads = pendingUploads;
+        this.usesSessionTables = usesSessionTables ?? (() => false);
     }
 
     #endregion
@@ -88,9 +94,10 @@ internal sealed class CloudSyncControl {
     public IReadOnlyList<Change> Handle(CloudSyncControlIntent intent) {
         ArgumentNullException.ThrowIfNull(intent);
         int pending = pendingUploads();
+        bool tables = usesSessionTables();
         lock (gate) {
             var steps = intent.Steps(this);
-            return [new CloudSyncAdvanced(Status(pending), steps)];
+            return [new CloudSyncAdvanced(Status(pending, tables), steps)];
         }
     }
 
@@ -252,9 +259,9 @@ internal sealed class CloudSyncControl {
 
     /// The status, showing the phase as it reads while `pendingUploads`
     /// records wait to upload.
-    internal CloudSyncStatus Status(int pendingUploads) => new(IsEnabled, Account, Phase.Showing(pendingUploads), Problem, FailureMessage,
-        LastAttemptAt, LastSuccessAt, LastFetched, LastUploaded, ObservedCloud, Conflict, Skipped, RequiresAppUpdate, CloudDataRemoved,
-        Transport.Device.NeverSyncs);
+    internal CloudSyncStatus Status(int pendingUploads, bool usesSessionTables) => new(IsEnabled, Account,
+        Phase.Showing(pendingUploads), Problem, FailureMessage, LastAttemptAt, LastSuccessAt, LastFetched, LastUploaded, ObservedCloud,
+        Conflict, Skipped, RequiresAppUpdate, CloudDataRemoved, Transport.Device.NeverSyncs, usesSessionTables);
 
     /// How many records wait to upload, read without the control's lock.
     internal int PendingUploads() => pendingUploads();

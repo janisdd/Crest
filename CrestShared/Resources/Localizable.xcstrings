@@ -29,6 +29,15 @@
     "If you turn sync back on later, tabs you closed may come back, and items deleted on other devices may reappear." : {
 
     },
+    "The new storage format saves only what changed. It requires Never Sync. Older versions of Crest can’t read it: turn it off before you open your tabs in one." : {
+
+    },
+    "Turn off the new storage format in General to change this." : {
+
+    },
+    "Use New Storage Format" : {
+
+    },
     "Delete Space" : {
 
     },

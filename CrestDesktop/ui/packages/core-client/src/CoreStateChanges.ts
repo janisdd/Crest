@@ -544,6 +544,8 @@ export class CoreStateChanges implements ChangePerformer<ChangeApplication> {
     public releaseNotesDue(): void {}
     public saved(): void {}
     public sessionAdopted(): void {}
+    /** The desktop interface does not offer the Mac's storage format switch. */
+    public sessionFormatChanged(): void {}
     /** The Windows interface does not offer Site Control top actions yet. */
     public siteControlTopActionsChanged(): void {}
     public spaceDeletionBegan(): void {}

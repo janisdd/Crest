@@ -32,10 +32,28 @@ public sealed partial class CrestApp {
     /// `Rejected` when the transport's state or the emptied journal cannot be
     /// saved.
     internal IReadOnlyList<Change> KeepNeverSyncs(bool never) {
+        // The table format keeps no journal a sync could merge into.
+        if (!never && storage?.UsesTables == true) return cloudSync.Handle(new SetCloudSyncEnabled(false));
         device.KeepNeverSyncs(never);
         var advanced = cloudSync.Handle(new SetCloudSyncEnabled(false));
         storedSync?.KeepDormant(never);
         return advanced;
+    }
+
+    /// Keeps the session file's session in tables (`tables`) or in its parts,
+    /// converting what the file holds; see `SessionStorage.UseTables`. Only a
+    /// device that never syncs may turn the tables on; asked otherwise, or
+    /// with no file, nothing changes. Answers `SessionFormatChanged`, with the
+    /// sync status that `KeepsNeverSyncing` changed in. Throws `Rejected` with
+    /// `SaveFailed` when the file cannot be converted, leaving it as it was.
+    internal IReadOnlyList<Change> KeepSessionTables(bool tables) {
+        if (storage is not { } target || tables && !device.NeverSyncs || target.UsesTables == tables) return [];
+        try {
+            target.UseTables(tables);
+        } catch (StorageException error) {
+            throw new Rejected(new SaveFailed(error.Reason));
+        }
+        return [new SessionFormatChanged(tables), .. cloudSync.Handle(new SetCloudSyncEnabled(false))];
     }
 
     /// Whether the session this core keeps in its file is still the disposable

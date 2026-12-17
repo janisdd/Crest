@@ -36,6 +36,10 @@ public sealed record SessionAdopted(IReadOnlyList<TabFavicon> Favicons) : Change
 /// The image a tab shows, as the platform stored it.
 public sealed record TabFavicon(Guid TabId, byte[] Image);
 
+/// The session file keeps its session in tables (`UsesTables`) or in its
+/// parts from now on.
+public sealed record SessionFormatChanged(bool UsesTables) : Change;
+
 /// A save the core started on its own failed. The accepted session stays in
 /// memory, and the next save writes everything that is not yet on disk.
 public sealed record StorageFailed(StorageFailure Reason) : Change;

@@ -32,6 +32,18 @@ internal sealed record StoredSession(SessionState? Session, NativeSyncJournal? J
         }
     }
 
+    /// What a file that keeps its session in `tables` held, beside the journal
+    /// in its `parts`. Throws `Rejected` when a row or part does not decode or
+    /// was written by a newer release.
+    public static StoredSession Decode(SessionTables tables, IReadOnlyDictionary<string, byte[]> parts) {
+        try {
+            var held = tables.Read();
+            return new(held?.Session, DecodeJournal(parts), LegacySelection: null, held?.SyncedFieldsVersion ?? 0);
+        } catch (Exception error) when (IsUndecodable(error)) {
+            throw new Rejected(new StorageUnreadable(StorageFailure.Damaged));
+        }
+    }
+
     /// Whether `error` is how a stored value that does not decode fails, as
     /// opposed to a rejection or a fault in the core.
     internal static bool IsUndecodable(Exception error) => error is BrowserRuleException or JsonException

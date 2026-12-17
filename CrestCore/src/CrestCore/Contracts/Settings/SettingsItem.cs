@@ -67,6 +67,11 @@ public sealed class SettingsItem {
     public static readonly SettingsItem AutomaticallyShowsDeveloperToolbar = new(name: "automaticallyShowsDeveloperToolbar",
         title: "Developer toolbar on local pages", accessibilityIdentifier: "automatic-developer-toolbar-toggle");
 
+    /// Whether the session file keeps the session in tables that write only
+    /// what changed, which only a device that never syncs may choose.
+    public static readonly SettingsItem UsesSessionTables = new(name: "usesSessionTables", title: "Use New Storage Format",
+        accessibilityIdentifier: "new-storage-format-toggle");
+
     public static readonly SettingsItem ConfirmsQuit = new(name: "confirmsQuit", title: "Ask before quitting",
         accessibilityIdentifier: "ask-before-quitting");
 
@@ -604,7 +609,7 @@ public sealed class SettingsItem {
         GroupsAlwaysVisible, GroupsShowBorders, SpaceSearch, SpaceSearchSuggestions, CurrentTabCleanup, ArchiveCurrentTabsNow,
         SpaceAutofill, SeparatePinnedTabs, AsksWhereToSaveDownloads, DownloadLocation, SpaceLock, KeepsHistory, KeepsArchivedTabs,
         KeepsDownloadRecords, SystemPermissions, SpacePrivacyLinks, ChosenSpacePrivacy, SpaceExtensions, SavedSitePermissions,
-        ResetSitePermissions, WebsiteData, ClearBrowsingData, ShowsNowPlaying, AnimatesTabSelection
+        ResetSitePermissions, WebsiteData, ClearBrowsingData, ShowsNowPlaying, AnimatesTabSelection, UsesSessionTables
     ];
 
     #endregion

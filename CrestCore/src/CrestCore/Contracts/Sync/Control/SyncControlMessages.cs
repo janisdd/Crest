@@ -21,7 +21,9 @@ public sealed record CloudSyncStep(CloudSyncStepKind Kind, long Attempt, bool Us
 /// compares this device's content and the cloud's while the person has to
 /// choose which to keep. `ObservedCloudRecords` counts the records the cloud
 /// held when a snapshot last loaded. `NeverSyncs` says the person chose that
-/// this device never syncs, which keeps `IsEnabled` off.
+/// this device never syncs, which keeps `IsEnabled` off; `KeepsNeverSyncing`
+/// says the session file keeps its session in tables, which keeps
+/// `NeverSyncs` on until it no longer does.
 public sealed record CloudSyncStatus(
     bool IsEnabled,
     CloudAccountState Account,
@@ -37,6 +39,7 @@ public sealed record CloudSyncStatus(
     int SkippedRecords,
     bool RequiresAppUpdate,
     bool CloudDataRemoved,
-    bool NeverSyncs);
+    bool NeverSyncs,
+    bool KeepsNeverSyncing);
 
 #endregion

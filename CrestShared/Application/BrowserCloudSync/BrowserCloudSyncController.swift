@@ -40,6 +40,10 @@ final class BrowserCloudSyncController {
         }
     }
 
+    /// Whether the session file keeps its session in the new storage format,
+    /// which keeps Never Sync on until it no longer does.
+    var keepsNeverSyncing: Bool { status.keepsNeverSyncing }
+
     var accountState: CloudAccountState { status.account }
 
     var phase: CloudSyncPhase { status.phase }
@@ -164,6 +168,13 @@ final class BrowserCloudSyncController {
         } else {
             await take(steps)
         }
+    }
+
+    /// Reads the status again, for a page that shows what another page may
+    /// have changed, such as the storage format. Asking for the sync state it
+    /// is in already changes nothing.
+    func refreshStatus() {
+        _ = advance(SetCloudSyncEnabled(isEnabled: status.isEnabled))
     }
 
     func localChangesDidStage() async {

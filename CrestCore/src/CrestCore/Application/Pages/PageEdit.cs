@@ -148,8 +148,9 @@ internal sealed record TitleRecord(Guid PageId, Guid SpaceId, DateTimeOffset At,
     : PageEdit(PageId, SpaceId, At) {
     #region Variables
 
-    /// A page may count in its title every second.
-    public override Durability Durability => Durability.Deferred;
+    /// A page may count in its title every second, and a lost title comes back
+    /// with the page's next report, so it waits as long as anything may.
+    public override Durability Durability => Durability.Eventual;
 
     #endregion
 
@@ -185,8 +186,9 @@ internal sealed record IconAdoption(Guid PageId, Guid SpaceId, DateTimeOffset At
     : PageEdit(PageId, SpaceId, At) {
     #region Variables
 
-    /// A page may badge its icon as often as it counts in its title.
-    public override Durability Durability => Durability.Deferred;
+    /// A page may badge its icon as often as it counts in its title, and
+    /// reports it again just as a title, so it waits as long.
+    public override Durability Durability => Durability.Eventual;
 
     #endregion
 

@@ -17,6 +17,7 @@ namespace CrestCore.Contracts;
     typeof(LinkPreferencesChanged),
     typeof(PagePreferencesChanged),
     typeof(SearchCatalogChanged),
+    typeof(SessionFormatChanged),
     typeof(ShortcutsChanged),
     typeof(SiteContentBlockingChanged),
     typeof(SpaceSettingsChanged),

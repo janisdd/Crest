@@ -13,11 +13,17 @@ struct BrowserSyncSettingsView: View {
         BrowserSettingsPane(.sync) {
             Section {
                 Toggle("Never Sync", isOn: $cloudSync.neverSyncs)
+                    .disabled(cloudSync.keepsNeverSyncing)
                     .accessibilityIdentifier("never-sync")
             } footer: {
-                CrestFormFootnote(
-                    "If you turn sync back on later, tabs you closed may come back, and items deleted on other devices may reappear."
-                )
+                VStack(alignment: .leading, spacing: CrestSpacing.small) {
+                    CrestFormFootnote(
+                        "If you turn sync back on later, tabs you closed may come back, and items deleted on other devices may reappear."
+                    )
+                    if cloudSync.keepsNeverSyncing {
+                        CrestFormFootnote("Turn off the new storage format in General to change this.")
+                    }
+                }
             }
 
             Section("iCloud") {
@@ -109,6 +115,7 @@ struct BrowserSyncSettingsView: View {
                 }
             }
         }
+        .onAppear { cloudSync.refreshStatus() }
         .sheet(isPresented: $showsDiagnostics) {
             BrowserSyncDiagnosticsSheet(cloudSync: cloudSync)
         }

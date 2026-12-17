@@ -71,8 +71,12 @@ internal sealed class GeneralSettingsPage() : SettingsPageDescription(Sections) 
             new SwitchRowDescription(SettingsItem.RedocksVideoOnFocus, AppPreferenceSwitch.RedocksVideoOnFocus)
         ], offered: context => context.Platform.Pages.SupportsAutomaticPictureInPicture),
         new(SettingsSection.Developer, [
-            new SwitchRowDescription(SettingsItem.AutomaticallyShowsDeveloperToolbar, AppPreferenceSwitch.AutomaticallyShowsDeveloperToolbar)
-        ], footnotes: [SettingsFootnote.LocalPages], offered: context => context.Platform.SupportsDeveloperToolbar),
+            new SwitchRowDescription(SettingsItem.AutomaticallyShowsDeveloperToolbar, AppPreferenceSwitch.AutomaticallyShowsDeveloperToolbar),
+            new SwitchRowDescription(SettingsItem.UsesSessionTables, context => context.UsesSessionTables,
+                (_, on) => new SetSessionTables(on), offered: context => context.Platform.SupportsCloudSync && context.KeepsSessionFile,
+                enabled: context => context.NeverSyncs)
+        ], footnotes: [SettingsFootnote.LocalPages, SettingsFootnote.SessionTables],
+            offered: context => context.Platform.SupportsDeveloperToolbar),
         new(SettingsSection.Quitting, [new SwitchRowDescription(SettingsItem.ConfirmsQuit, AppPreferenceSwitch.ConfirmsQuit)],
             offered: context => context.Platform.SupportsQuitConfirmation)
     ];

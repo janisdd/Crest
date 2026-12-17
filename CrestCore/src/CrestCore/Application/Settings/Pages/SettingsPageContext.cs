@@ -52,6 +52,16 @@ internal sealed class SettingsPageContext {
     /// The registered default engine, or null while no engine is registered.
     internal EngineKind? DefaultEngine { get; }
 
+    /// Whether this device never syncs.
+    internal bool NeverSyncs { get; init; }
+
+    /// Whether the session file keeps its session in tables.
+    internal bool UsesSessionTables { get; init; }
+
+    /// Whether the page is shown for the session this device keeps in its
+    /// file, whose storage format the page may change.
+    internal bool KeepsSessionFile { get; init; }
+
     /// The Spaces of the session that are not being deleted, in order.
     internal IReadOnlyList<SpaceState> Spaces => Session.StayingSpaces;
 
@@ -143,7 +153,11 @@ internal sealed class SettingsPageContext {
         var shown = window?.WorkspaceId == workspaceId ? window.ShownSpaceId : (Guid?)null;
         return new(device.Platform, workspaceId, session, workspace.Kind, workspace.Preferences(session), owner, device.Links,
             device.Appearance, engines.Offered, [.. systemFeatures], device.SearchCatalog, app.Filters.States(), device.Pages,
-            defaultEngine, device.Downloads, space, permissions, shown, app.HasNativeLoginTestSession && workspace.Kind.KeepsFile);
+            defaultEngine, device.Downloads, space, permissions, shown, app.HasNativeLoginTestSession && workspace.Kind.KeepsFile) {
+            NeverSyncs = device.NeverSyncs,
+            UsesSessionTables = app.Storage?.UsesTables ?? false,
+            KeepsSessionFile = app.Storage is not null && workspace.Kind.KeepsFile
+        };
     }
 
     #endregion

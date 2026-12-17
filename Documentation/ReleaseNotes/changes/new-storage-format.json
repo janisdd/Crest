@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "id": "new-storage-format",
+      "category": "new",
+      "message": "General settings have a Use New Storage Format option for devices that never sync. It saves only what changed, such as a single tab, instead of all your tabs at once. Older versions of Crest can't read it, so turn it off before opening your tabs in one.",
+      "platforms": ["mac"]
+    }
+  ]
+}

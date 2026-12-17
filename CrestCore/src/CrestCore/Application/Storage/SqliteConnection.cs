@@ -95,7 +95,7 @@ internal sealed partial class SqliteConnection : IDisposable {
     private static string[] BuildExpectedTables() {
         const string prefix = "CREATE TABLE IF NOT EXISTS ";
         var names = new List<string> { "checkpoint", "device_cloud_transport", "device_cloud_record" };
-        foreach (string ddl in DevicePart.All.SelectMany(part => part.Tables)) {
+        foreach (string ddl in DevicePart.All.SelectMany(part => part.Tables).Concat(SessionTableStatements)) {
             if (!ddl.StartsWith(prefix, StringComparison.Ordinal)) continue;
             var rest = ddl.AsSpan(prefix.Length);
             int end = rest.IndexOfAny(' ', '(');

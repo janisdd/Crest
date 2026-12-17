@@ -117,7 +117,8 @@ public sealed partial class CrestApp : IQueryAnswers, IDisposable {
         closePreparations = new(device, pages, prompts, downloads, engineDownloads, dataDeletions, ids);
         access = new(device, grants);
         cloudTransport = new(storage, device);
-        cloudSync = new(cloudTransport, clock, StoredSessionIsDisposableSeed, StoredJournalPendingUploads);
+        cloudSync = new(cloudTransport, clock, StoredSessionIsDisposableSeed, StoredJournalPendingUploads,
+            () => storage?.UsesTables ?? false);
         if (storage is null) return;
         try {
             if (loaded?.Session is { } stored) Establish(stored, loaded.Journal, loaded.LegacySelection, loaded.SyncedFieldsVersion);
