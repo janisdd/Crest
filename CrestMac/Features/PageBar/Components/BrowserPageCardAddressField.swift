@@ -2,8 +2,9 @@ import SwiftUI
 
 /// The address field in a page card's bar: the card's own page, its lock,
 /// address, Copy URL, reload and Site Controls, dressed as the sidebar's field
-/// is. Undressed, Copy Link stands before the address and reload leaves the
-/// field for the bar's navigation. A click anywhere on it opens the window's command palette over it,
+/// is. Undressed, Copy Link stands before the address, and reload and Site
+/// Controls leave the field for the bar, beside its navigation and after its
+/// pinned extensions. A click anywhere on it opens the window's command palette over it,
 /// which is where the address is edited.
 struct BrowserPageCardAddressField: View {
     // MARK: - Static Variables
@@ -36,6 +37,9 @@ struct BrowserPageCardAddressField: View {
     /// This field's stamp on the frame it reports, so a field for the same
     /// tab arriving before this one leaves keeps its entry.
     @State private var frameOwner = UUID()
+    /// Whether the pointer is over the plain field's address, which it then
+    /// highlights.
+    @State private var isHoveringAddress = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -65,14 +69,14 @@ struct BrowserPageCardAddressField: View {
                         menuControlSize: BrowserPageBarMetrics.reloadMenuControlSize
                     )
                 }
-                if let siteControl {
+                if isDressed, let siteControl = Self.siteControl(page: page, tab: tab, space: space) {
                     BrowserSiteControlButton(configuration: siteControl)
                 }
             }
         }
         .modifier(
             BrowserPageCardAddressFieldDress(
-                isDressed: isDressed, isHovering: isHovering, page: page, branding: space?.settings.look,
+                isDressed: isDressed, page: page, branding: space?.settings.look,
                 activate: activate)
         )
         // Fades as the palette's surface grows out of it, and back as the
@@ -115,21 +119,47 @@ struct BrowserPageCardAddressField: View {
         )
     }
 
-    /// The plain field's address with Copy Link just before it: the two stay
-    /// together, centered, while the address fits, and the address takes the
-    /// rest of the field once it does not.
+    /// The plain field's address as a piece as wide as the address, with Copy
+    /// Link just before it, the two centered together in the field. The
+    /// address takes the rest of the field's width only once it needs it. A
+    /// click on it opens the palette, and the field's empty parts around the
+    /// two move the window.
     private var linkedAddress: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 0) {
                 copyLinkButton
-                addressContent.fixedSize(horizontal: true, vertical: false)
+                addressPiece(addressContent.fixedSize(horizontal: true, vertical: false))
             }
             HStack(spacing: 0) {
                 copyLinkButton
-                addressContent
+                addressPiece(addressContent)
             }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// The address on its own highlight, taking its own clicks under the
+    /// window's title bar.
+    private func addressPiece(_ content: some View) -> some View {
+        content
+            .padding(.horizontal, Self.metrics.horizontalPadding)
+            .frame(height: BrowserPageBarMetrics.compactCard.fieldHeight)
+            .background {
+                Color.clear
+                    .crestInteractiveSurface(isSelected: false, isHovering: isHoveringAddress)
+                    .contentShape(Rectangle())
+                    .onTapGesture(perform: activate)
+                    .accessibilityHidden(true)
+            }
+            .background {
+                BrowserWindowTitleBarControlArea()
+                    .accessibilityHidden(true)
+            }
+            .onHover { hovering in
+                withAnimation(CrestMotion.controlState.unlessReducingMotion(reduceMotion)) {
+                    isHoveringAddress = hovering
+                }
+            }
     }
 
     /// Copies the page's link as the developer toolbar's Copy Link does,
@@ -183,7 +213,9 @@ struct BrowserPageCardAddressField: View {
     /// The page's Site Controls: its site settings, permission requests and
     /// extensions. A request on this card's page opens them here, on this
     /// card, whether or not it has focus.
-    private var siteControl: BrowserSiteControlConfiguration? {
+    static func siteControl(page: BrowserPage?, tab: TabStateModel?, space: SpaceModel?)
+        -> BrowserSiteControlConfiguration?
+    {
         guard let page, page.live.displayURL != nil, let space else { return nil }
         return BrowserSiteControlConfiguration(
             page: page, space: space, selectedTabID: tab?.id,
@@ -192,9 +224,9 @@ struct BrowserPageCardAddressField: View {
 }
 
 /// What the card's field lies on: the address field's own surface, with the
-/// tint that fills as the page loads, or, undressed, plain text on the bar
-/// that the pointer highlights. Either way a click where nothing inside the
-/// field takes it opens the palette.
+/// tint that fills as the page loads, where a click that nothing inside the
+/// field takes opens the palette; or, undressed, nothing, leaving its address
+/// to take its own clicks.
 private struct BrowserPageCardAddressFieldDress: ViewModifier {
     // MARK: - Static Variables
 
@@ -203,7 +235,6 @@ private struct BrowserPageCardAddressFieldDress: ViewModifier {
     // MARK: - Variables
 
     let isDressed: Bool
-    let isHovering: Bool
     let page: BrowserPage?
     let branding: SpaceBranding?
     let activate: () -> Void
@@ -223,16 +254,7 @@ private struct BrowserPageCardAddressFieldDress: ViewModifier {
                 activate: activate
             )
         } else {
-            content
-                .padding(.horizontal, Self.metrics.horizontalPadding)
-                .frame(height: BrowserPageBarMetrics.compactCard.fieldHeight)
-                .background {
-                    Color.clear
-                        .crestInteractiveSurface(isSelected: false, isHovering: isHovering)
-                        .contentShape(Rectangle())
-                        .onTapGesture(perform: activate)
-                        .accessibilityHidden(true)
-                }
+            content.frame(height: BrowserPageBarMetrics.compactCard.fieldHeight)
         }
     }
 }

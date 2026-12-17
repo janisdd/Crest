@@ -1,0 +1,9 @@
+{
+  "entries": [
+    {
+      "id": "middle-click-tabs-in-foreground",
+      "category": "new",
+      "message": "A new Tabs setting brings tabs you open with a middle click to the front. Hold Shift as you click to do the opposite."
+    }
+  ]
+}

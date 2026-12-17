@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "id": "compact-address-bar",
+      "category": "new",
+      "message": "A new Compact address bar in Appearance puts a slim bar with the page's address inside the top of each page.",
+      "platforms": ["mac"]
+    }
+  ]
+}

@@ -78,7 +78,8 @@ struct BrowserPageCardBar: View {
                 },
                 showHistory: context.showHistory),
             branding: space?.settings.look,
-            liesOnSpaceColor: context.style.dressesField
+            liesOnSpaceColor: context.style.dressesField,
+            fieldKeepsItsArea: context.style.dressesField
         ) {
             BrowserPageCardAddressField(
                 page: page,
@@ -107,19 +108,14 @@ struct BrowserPageCardBar: View {
                 .accessibilityIdentifier("page-card-sidebar-toggle")
             }
         } navigationAccessory: {
-            // The plain field leaves reload beside back and forward.
-            if !context.style.dressesField, let page {
-                BrowserReloadControl(
-                    isLoading: page.live.isLoading,
-                    isDeveloperMode: page.isDeveloperModeEnabled,
-                    reloadOrStop: { page.performReload(.standard) },
-                    reload: { page.performReload(.standard) },
-                    reloadFromOrigin: { page.performReload(.fromOrigin) },
-                    clearCookiesAndReload: { await page.clearSiteData(.siteData) },
-                    reloadControlSize: context.style.metrics.navigation.controlSize,
-                    menuControlSize: context.style.metrics.navigation.reloadMenuControlSize,
-                    symbolPointSize: context.style.metrics.navigation.reloadSymbolPointSize
-                )
+            navigationReload
+        } trailingAccessory: {
+            // The plain field leaves Site Controls to the bar's trailing
+            // end, after the pinned extensions.
+            if !context.style.dressesField,
+                let siteControl = BrowserPageCardAddressField.siteControl(page: page, tab: tab, space: space)
+            {
+                BrowserSiteControlButton(configuration: siteControl)
             }
         }
         .opacity(isFocused ? 1 : CrestOpacity.unfocusedChrome)
@@ -150,6 +146,24 @@ struct BrowserPageCardBar: View {
         .accessibilityIdentifier(tab.map { "page-card-bar-\($0.id.uuidString)" } ?? "page-card-bar")
     }
 
+    /// Reload beside back and forward, where the plain field leaves it.
+    @ViewBuilder
+    private var navigationReload: some View {
+        if !context.style.dressesField, let page {
+            BrowserReloadControl(
+                isLoading: page.live.isLoading,
+                isDeveloperMode: page.isDeveloperModeEnabled,
+                reloadOrStop: { page.performReload(.standard) },
+                reload: { page.performReload(.standard) },
+                reloadFromOrigin: { page.performReload(.fromOrigin) },
+                clearCookiesAndReload: { await page.clearSiteData(.siteData) },
+                reloadControlSize: context.style.metrics.navigation.controlSize,
+                menuControlSize: context.style.metrics.navigation.reloadMenuControlSize,
+                symbolPointSize: context.style.metrics.navigation.reloadSymbolPointSize
+            )
+        }
+    }
+
     /// What the bar lies on: the Space's own color, as the windows show it
     /// now, or with a plain field the page's own ground, parted from the
     /// page by a hairline.
@@ -162,6 +176,15 @@ struct BrowserPageCardBar: View {
                 .overlay(alignment: .bottom) {
                     CrestBrandTheme.line
                         .frame(height: CrestLayout.hairline)
+                }
+                // The plain field has no fill to show a load in, so a line
+                // grows along the room below the controls instead.
+                .overlay(alignment: .bottom) {
+                    if let page {
+                        BrowserPageCardLoadingLine(page: page, branding: space?.settings.look)
+                            .frame(height: context.style.metrics.bottomPadding / 2)
+                            .padding(.bottom, CrestLayout.hairline)
+                    }
                 }
         }
     }
@@ -248,5 +271,37 @@ private struct BrowserPageCardBarColorScheme: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+/// How far the card's page has loaded, as a line that grows from the bar's
+/// leading edge in the address field's accent and fades once the load ends.
+/// It reads the page's progress itself, so progress ticks redraw the line
+/// alone rather than the bar.
+private struct BrowserPageCardLoadingLine: View {
+    let page: BrowserPage
+    let branding: SpaceBranding?
+
+    @Environment(\.spaceChromeAccent) private var spaceAccent
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let isLoading = page.live.isLoading
+        let progress = BrowserPageSurfacePresentation.loadingProgress(
+            estimatedProgress: page.estimatedProgress, isNavigating: isLoading)
+        Rectangle()
+            .fill(accent)
+            .scaleEffect(x: progress, anchor: .leading)
+            .opacity(isLoading ? 1 : 0)
+            .animation(CrestMotion.loadingProgress.unlessReducingMotion(reduceMotion), value: progress)
+            .animation(CrestMotion.controlState.unlessReducingMotion(reduceMotion), value: isLoading)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    /// The address field's accent: the device's own color, else the Space's.
+    private var accent: Color {
+        BrowserDeviceAppearanceStore.shared.address.color?.color ?? spaceAccent
+            ?? (branding?.primaryColor ?? SpaceBranding.fallbackColor).color
     }
 }

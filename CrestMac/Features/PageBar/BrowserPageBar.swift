@@ -23,6 +23,9 @@ struct BrowserPageBar<
     /// Whether the bar lies on the Space's colors, whose scheme its back and
     /// forward then take.
     let liesOnSpaceColor: Bool
+    /// Whether the whole of the field's area keeps its presses, or only the
+    /// controls in it, so a press on its empty parts moves the window.
+    let fieldKeepsItsArea: Bool
     private let field: Field
     private let extensions: Extensions
     private let leadingAccessory: LeadingAccessory
@@ -37,6 +40,7 @@ struct BrowserPageBar<
         port: BrowserSidebarNavigationPort,
         branding: SpaceBranding?,
         liesOnSpaceColor: Bool = true,
+        fieldKeepsItsArea: Bool = true,
         @ViewBuilder field: () -> Field,
         @ViewBuilder extensions: () -> Extensions = { EmptyView() },
         @ViewBuilder leadingAccessory: () -> LeadingAccessory = { EmptyView() },
@@ -48,6 +52,7 @@ struct BrowserPageBar<
         self.port = port
         self.branding = branding
         self.liesOnSpaceColor = liesOnSpaceColor
+        self.fieldKeepsItsArea = fieldKeepsItsArea
         self.field = field()
         self.extensions = extensions()
         self.leadingAccessory = leadingAccessory()
@@ -73,13 +78,15 @@ struct BrowserPageBar<
                 field
                     // The field sits under the title bar. A drag across it
                     // selects its text, while the strip around it still moves
-                    // the window.
+                    // the window. A field that leaves its empty parts to the
+                    // window has its controls keep their own presses.
                     .background {
-                        BrowserWindowTitleBarControlArea()
-                            .accessibilityHidden(true)
+                        if fieldKeepsItsArea {
+                            BrowserWindowTitleBarControlArea()
+                                .accessibilityHidden(true)
+                        }
                     }
-                    // The field's area keeps the presses of everything in it.
-                    .environment(\.guardsTitleBarInput, false)
+                    .environment(\.guardsTitleBarInput, !fieldKeepsItsArea)
                 extensions
                     .background {
                         BrowserWindowTitleBarControlArea()
