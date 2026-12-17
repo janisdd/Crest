@@ -130,7 +130,7 @@ struct BrowserWindowAddressBar: View {
             }
             BrowserDeveloperToolbar(
                 page: page, browser: model.browser, pages: model.pages,
-                permissionCenter: model.pages.permissionCenter, isInWindowBar: true
+                permissionCenter: model.pages.permissionCenter, placement: .windowBar
             )
             .id(ObjectIdentifier(page))
             if page.credentialHeldSaveCandidate != nil {

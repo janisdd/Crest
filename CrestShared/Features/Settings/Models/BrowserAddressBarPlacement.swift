@@ -7,15 +7,20 @@ import Foundation
 struct BrowserPageCardBarStyle: Equatable, Sendable {
     /// A split's card bar with the address bar on top: the sidebar's own
     /// field, on the Space's color.
-    static let framed = BrowserPageCardBarStyle(metrics: .pageCard, dressesField: true)
+    static let framed = BrowserPageCardBarStyle(
+        metrics: .pageCard, dressesField: true, hostsDeveloperToolbar: false)
     /// A slim bar inside the card, on the page's own ground: the address
     /// reads as plain text, and a hairline parts the bar from the page.
-    static let compact = BrowserPageCardBarStyle(metrics: .compactCard, dressesField: false)
+    static let compact = BrowserPageCardBarStyle(
+        metrics: .compactCard, dressesField: false, hostsDeveloperToolbar: true)
 
     let metrics: BrowserPageBarMetrics
     /// Whether the field wears the address field's surface, or lies on the
     /// bar as plain text that the pointer highlights.
     let dressesField: Bool
+    /// Whether a developer page's toolbar takes the address's place in the
+    /// bar, rather than standing in the page below it.
+    let hostsDeveloperToolbar: Bool
 }
 
 /// Where a window shows a page's address, navigation and site controls: in the

@@ -2,29 +2,61 @@ import SwiftUI
 
 /// The device's surface material, striped so the bar reads as a developer tool.
 struct BrowserDeveloperToolbarBackground: View {
-    /// How strongly the stripes lighten the bar: fainter over an opaque bar,
-    /// where nothing behind it softens them.
-    private static let opaqueStripeOpacity = 0.025
-    private static let stripeOpacity = 0.045
-
     let isOpaque: Bool
 
     var body: some View {
-        Canvas { context, size in
-            drawStripes(in: &context, size: size)
+        BrowserDeveloperToolbarStripes(isOpaque: isOpaque)
+            .background { CrestSurfaceLayer(shape: Rectangle()) }
+    }
+}
+
+/// The developer toolbar's diagonal stripes alone, for any bar that carries
+/// the toolbar to lay over its own ground.
+struct BrowserDeveloperToolbarStripes: View {
+    // MARK: - Static Variables
+
+    /// How strongly the stripes lighten a dark bar: fainter over an opaque
+    /// bar, where nothing behind it softens them.
+    private static let opaqueStripeOpacity = 0.025
+    private static let stripeOpacity = 0.045
+    /// How strongly the stripes darken a light bar, where lightening them
+    /// would barely show.
+    private static let opaqueLightStripeOpacity = 0.0055
+    private static let lightStripeOpacity = 0.0075
+
+    // MARK: - Variables
+
+    let isOpaque: Bool
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    /// The stripes' color: lighter than a dark bar, darker than a light one.
+    private var stripeColor: Color {
+        guard colorScheme == .light else {
+            return .white.opacity(isOpaque ? Self.opaqueStripeOpacity : Self.stripeOpacity)
         }
-        .background { CrestSurfaceLayer(shape: Rectangle()) }
+        return .black.opacity(isOpaque ? Self.opaqueLightStripeOpacity : Self.lightStripeOpacity)
+    }
+
+    // MARK: - Actions - Drawing
+
+    var body: some View {
+        let color = stripeColor
+        Canvas { context, size in
+            drawStripes(in: &context, size: size, color: color)
+        }
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    private func drawStripes(in context: inout GraphicsContext, size: CGSize) {
+    private func drawStripes(in context: inout GraphicsContext, size: CGSize, color: Color) {
         for x in stride(from: -size.height, through: size.width, by: 22) {
             var stripe = Path()
             stripe.move(to: CGPoint(x: x, y: 0))
             stripe.addLine(to: CGPoint(x: x + size.height, y: size.height))
             context.stroke(
                 stripe,
-                with: .color(.white.opacity(isOpaque ? Self.opaqueStripeOpacity : Self.stripeOpacity)),
+                with: .color(color),
                 lineWidth: 8
             )
         }
@@ -50,9 +82,11 @@ struct BrowserDeveloperToolbarButton: View {
 }
 
 struct BrowserDeveloperToolbarDivider: View {
+    @Environment(\.developerToolbarPlacement) private var placement
+
     var body: some View {
         Divider()
-            .frame(height: BrowserDeveloperToolbarMetrics.dividerHeight)
+            .frame(height: placement.dividerHeight)
             .padding(.horizontal, BrowserDeveloperToolbarMetrics.dividerPadding)
             .accessibilityHidden(true)
     }
@@ -64,13 +98,11 @@ private struct BrowserDeveloperToolbarButtonStyle: ButtonStyle {
     let isActive: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.developerToolbarPlacement) private var placement
 
     func makeBody(configuration: Configuration) -> some View {
         CrestChromeButtonStyle(
-            controlSize: CGSize(
-                width: BrowserDeveloperToolbarMetrics.buttonSize,
-                height: BrowserDeveloperToolbarMetrics.buttonSize
-            ),
+            controlSize: CGSize(width: placement.buttonSize, height: placement.buttonSize),
             isSelected: isActive
         )
         .makeBody(configuration: configuration)
@@ -84,7 +116,5 @@ private struct BrowserDeveloperToolbarButtonStyle: ButtonStyle {
 
 enum BrowserDeveloperToolbarMetrics {
     static let itemSpacing: Double = 5
-    static let buttonSize: Double = 28
-    static let dividerHeight: Double = 22
     static let dividerPadding: Double = 2
 }

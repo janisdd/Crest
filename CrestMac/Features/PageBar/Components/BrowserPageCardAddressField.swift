@@ -7,7 +7,7 @@ import SwiftUI
 /// pinned extensions. A click anywhere on it opens the window's command palette
 /// over it, which is where the address is edited. A developer page keeps its
 /// full-URL field in its own toolbar, where it has the card's full width even
-/// in a narrow split.
+/// in a narrow split; a bar that hosts that toolbar shows it here instead.
 struct BrowserPageCardAddressField: View {
     // MARK: - Static Variables
 
@@ -20,6 +20,7 @@ struct BrowserPageCardAddressField: View {
     let page: BrowserPage?
     let tab: TabStateModel?
     let space: SpaceModel?
+    let browser: BrowserStore
     let pages: BrowserPagePool
     /// Whether the window's palette lies over this field, which then hides
     /// under it until the palette closes.
@@ -29,6 +30,8 @@ struct BrowserPageCardAddressField: View {
     /// Whether the field wears the address field's own surface, or lies on
     /// the bar as plain text that the pointer highlights.
     var isDressed = true
+    /// Whether a developer page's toolbar takes the address's place here.
+    var hostsDeveloperToolbar = false
     let activate: () -> Void
 
     /// Whether the field is wide enough to show Copy URL beside Site Controls.
@@ -45,8 +48,7 @@ struct BrowserPageCardAddressField: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var showsDeveloperToolbar: Bool {
-        guard let tab, !pages.isMirroringPage(for: tab.id) else { return false }
-        return page?.isDeveloperModeEnabled == true
+        Self.showsDeveloperToolbar(page: page, tab: tab, pages: pages)
     }
 
     var body: some View {
@@ -89,7 +91,13 @@ struct BrowserPageCardAddressField: View {
     private var controls: some View {
         HStack(spacing: Self.metrics.contentSpacing) {
             leadingControl
-            if showsDeveloperToolbar {
+            if showsDeveloperToolbar, hostsDeveloperToolbar, let page {
+                BrowserDeveloperToolbar(
+                    page: page, browser: browser, pages: pages, permissionCenter: pages.permissionCenter,
+                    placement: .compactCardBar
+                )
+                .id(ObjectIdentifier(page))
+            } else if showsDeveloperToolbar {
                 Spacer(minLength: 0)
             } else if isDressed {
                 addressContent
@@ -230,6 +238,13 @@ struct BrowserPageCardAddressField: View {
     /// The page's Site Controls: its site settings, permission requests and
     /// extensions. A request on this card's page opens them here, on this
     /// card, whether or not it has focus.
+    /// Whether the card shows a developer page's toolbar, which a page the
+    /// card only mirrors leaves to the card that owns it.
+    static func showsDeveloperToolbar(page: BrowserPage?, tab: TabStateModel?, pages: BrowserPagePool) -> Bool {
+        guard let tab, !pages.isMirroringPage(for: tab.id) else { return false }
+        return page?.isDeveloperModeEnabled == true
+    }
+
     static func siteControl(page: BrowserPage?, tab: TabStateModel?, space: SpaceModel?)
         -> BrowserSiteControlConfiguration?
     {

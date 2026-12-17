@@ -1,8 +1,37 @@
 import SwiftUI
 
 extension EnvironmentValues {
-    /// The main window's Top bar carries the toolbar for a lone page.
+    /// A bar above the page carries its toolbar: the main window's Top bar
+    /// for a lone page, or the compact bar of the page's own card.
     @Entry var windowBarHostsDeveloperToolbar = false
+    /// Where the developer toolbar around a control stands, which sizes it.
+    @Entry var developerToolbarPlacement = BrowserDeveloperToolbarPlacement.page
+}
+
+/// Where the developer toolbar stands, and how it is drawn there: its own
+/// striped strip along the top of the page, or in place of the address in a
+/// bar above it, dressed as the address field or lying plain on the bar.
+struct BrowserDeveloperToolbarPlacement: Equatable, Sendable {
+    // MARK: - Static Variables
+
+    /// Its own strip along the top of the page.
+    static let page = BrowserDeveloperToolbarPlacement(
+        buttonSize: 28, dividerHeight: 22, drawsStrip: true, wearsAddressField: false)
+    /// The window's Top bar, in place of the address field.
+    static let windowBar = BrowserDeveloperToolbarPlacement(
+        buttonSize: 28, dividerHeight: 22, drawsStrip: false, wearsAddressField: true)
+    /// A card's compact bar, in place of its plain address.
+    static let compactCardBar = BrowserDeveloperToolbarPlacement(
+        buttonSize: 24, dividerHeight: 16, drawsStrip: false, wearsAddressField: false)
+
+    // MARK: - Variables
+
+    let buttonSize: Double
+    let dividerHeight: Double
+    /// Whether the toolbar is a striped strip of its own.
+    let drawsStrip: Bool
+    /// Whether the toolbar wears the address field's surface in the bar.
+    let wearsAddressField: Bool
 }
 
 struct BrowserDeveloperToolbar: View {
@@ -12,7 +41,7 @@ struct BrowserDeveloperToolbar: View {
     let browser: BrowserStore
     let pages: BrowserPagePool
     let permissionCenter: BrowserSitePermissionCenter
-    var isInWindowBar = false
+    var placement = BrowserDeveloperToolbarPlacement.page
 
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var address = ""
@@ -23,6 +52,7 @@ struct BrowserDeveloperToolbar: View {
 
     var body: some View {
         toolbar
+            .environment(\.developerToolbarPlacement, placement)
             .onAppear(perform: synchronizeAddress)
             .onChange(of: page.live.displayURL) { _, _ in synchronizeAddress() }
     }
@@ -31,7 +61,13 @@ struct BrowserDeveloperToolbar: View {
 
     @ViewBuilder
     private var toolbar: some View {
-        if isInWindowBar {
+        if placement.drawsStrip {
+            BrowserPageToolbarSurface(label: "Developer Toolbar", identifier: "developer-toolbar") {
+                controls
+            } background: {
+                BrowserDeveloperToolbarBackground(isOpaque: reduceTransparency)
+            }
+        } else if placement.wearsAddressField {
             controls
                 .browserAddressFieldSurface(
                     progress: 0,
@@ -43,11 +79,10 @@ struct BrowserDeveloperToolbar: View {
                 .accessibilityLabel("Developer Toolbar")
                 .accessibilityIdentifier("developer-toolbar")
         } else {
-            BrowserPageToolbarSurface(label: "Developer Toolbar", identifier: "developer-toolbar") {
-                controls
-            } background: {
-                BrowserDeveloperToolbarBackground(isOpaque: reduceTransparency)
-            }
+            controls
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Developer Toolbar")
+                .accessibilityIdentifier("developer-toolbar")
         }
     }
 
@@ -112,8 +147,7 @@ struct BrowserDeveloperToolbar: View {
             .crestMenuActionLabelStyle()
         } label: {
             Image(systemName: "ellipsis")
-                .frame(
-                    width: BrowserDeveloperToolbarMetrics.buttonSize, height: BrowserDeveloperToolbarMetrics.buttonSize)
+                .frame(width: placement.buttonSize, height: placement.buttonSize)
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)

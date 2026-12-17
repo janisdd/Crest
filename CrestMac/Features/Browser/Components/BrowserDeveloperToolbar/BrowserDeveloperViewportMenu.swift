@@ -2,6 +2,7 @@ import SwiftUI
 
 struct BrowserDeveloperViewportMenu: View {
     let page: BrowserPage
+    @Environment(\.developerToolbarPlacement) private var placement
     @State private var showsCustomSize = false
     @State private var showsCustomSizeEditor = false
     @State private var width = ""
@@ -76,7 +77,7 @@ struct BrowserDeveloperViewportMenu: View {
         } label: {
             Label("Viewport Preview", systemImage: "macbook.and.iphone")
                 .labelStyle(.iconOnly)
-                .frame(height: BrowserDeveloperToolbarMetrics.buttonSize)
+                .frame(height: placement.buttonSize)
         }
         .menuStyle(.borderlessButton)
         .fixedSize()

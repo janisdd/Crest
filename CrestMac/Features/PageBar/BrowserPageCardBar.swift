@@ -63,6 +63,7 @@ struct BrowserPageCardBar: View {
     /// A full-screen window has no corners and shows no buttons over its pages.
     @Environment(\.browserWindowCornerRadius) private var windowCornerRadius
     @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     /// Whether this card's bar is wide enough to show the sidebar toggle.
     @State private var hasRoomForSidebarToggle = true
 
@@ -86,10 +87,12 @@ struct BrowserPageCardBar: View {
                 page: page,
                 tab: tab,
                 space: space,
+                browser: browser,
                 pages: pages,
                 isUnderPalette: isFocused && context.opensFromOwnField && context.isPaletteShown(),
                 fieldFrames: context.fieldFrames,
                 isDressed: context.style.dressesField,
+                hostsDeveloperToolbar: context.style.hostsDeveloperToolbar,
                 activate: openLocation
             )
         } extensions: {
@@ -174,6 +177,12 @@ struct BrowserPageCardBar: View {
             space?.settings.look.shown.backgroundColor.color ?? .clear
         } else {
             CrestBrandTheme.pageBar
+                // A bar carrying the developer toolbar wears its stripes.
+                .overlay {
+                    if hostsDeveloperToolbar {
+                        BrowserDeveloperToolbarStripes(isOpaque: reduceTransparency)
+                    }
+                }
                 .overlay(alignment: .bottom) {
                     CrestBrandTheme.line
                         .frame(height: CrestLayout.hairline)
@@ -188,6 +197,13 @@ struct BrowserPageCardBar: View {
                     }
                 }
         }
+    }
+
+    /// Whether this bar shows its page's developer toolbar in place of the
+    /// address.
+    private var hostsDeveloperToolbar: Bool {
+        context.style.hostsDeveloperToolbar
+            && BrowserPageCardAddressField.showsDeveloperToolbar(page: page, tab: tab, pages: pages)
     }
 
     /// The room the leading card leaves for the window's buttons where they

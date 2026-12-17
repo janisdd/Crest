@@ -89,7 +89,9 @@ struct BrowserSplitCardView: View {
                 chrome: chrome,
                 makeCommands: makeCommands
             )
-            .environment(\.windowBarHostsDeveloperToolbar, usesWindowTopBar)
+            .environment(
+                \.windowBarHostsDeveloperToolbar,
+                usesWindowTopBar || cardBar?.style.hostsDeveloperToolbar == true)
         }
         .overlay {
             BrowserSplitCardHoverTracker { location in
