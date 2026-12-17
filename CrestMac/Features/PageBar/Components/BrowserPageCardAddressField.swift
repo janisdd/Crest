@@ -4,8 +4,10 @@ import SwiftUI
 /// address, Copy URL, reload and Site Controls, dressed as the sidebar's field
 /// is. Undressed, Copy Link stands before the address, and reload and Site
 /// Controls leave the field for the bar, beside its navigation and after its
-/// pinned extensions. A click anywhere on it opens the window's command palette over it,
-/// which is where the address is edited.
+/// pinned extensions. A click anywhere on it opens the window's command palette
+/// over it, which is where the address is edited. A developer page keeps its
+/// full-URL field in its own toolbar, where it has the card's full width even
+/// in a narrow split.
 struct BrowserPageCardAddressField: View {
     // MARK: - Static Variables
 
@@ -42,10 +44,54 @@ struct BrowserPageCardAddressField: View {
     @State private var isHoveringAddress = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private var showsDeveloperToolbar: Bool {
+        guard let tab, !pages.isMirroringPage(for: tab.id) else { return false }
+        return page?.isDeveloperModeEnabled == true
+    }
+
     var body: some View {
+        controls
+            .modifier(
+                BrowserPageCardAddressFieldDress(
+                    isDressed: isDressed, page: page, branding: space?.settings.look,
+                    activate: showsDeveloperToolbar ? nil : activate)
+            )
+            // Fades as the palette's surface grows out of it, and back as the
+            // palette shrinks into it, at the sidebar field's pace.
+            .animation(
+                isUnderPalette ? BrowserCommandSurfaceMorph.leadingFade : BrowserCommandSurfaceMorph.trailingFade
+            ) {
+                $0.opacity(isUnderPalette ? 0 : 1)
+            }
+            .allowsHitTesting(!isUnderPalette)
+            .onGeometryChange(for: Bool.self) {
+                $0.size.width >= BrowserSidebarAddressFieldMetrics.copyURLButtonMinimumWidth
+            } action: { hasRoom in
+                if hasRoomForCopyURLButton != hasRoom {
+                    hasRoomForCopyURLButton = hasRoom
+                }
+            }
+            .onGeometryChange(for: CGRect.self) { proxy in
+                proxy.frame(in: .global)
+            } action: { frame in
+                if let tabID = tab?.id { fieldFrames.register(frame, for: tabID, owner: frameOwner) }
+            }
+            .onDisappear {
+                if let tabID = tab?.id { fieldFrames.removeFrame(for: tabID, owner: frameOwner) }
+            }
+            .onHover { hovering in
+                withAnimation(CrestMotion.controlState.unlessReducingMotion(reduceMotion)) { isHovering = hovering }
+            }
+    }
+
+    // MARK: - Actions - Drawing
+
+    private var controls: some View {
         HStack(spacing: Self.metrics.contentSpacing) {
             leadingControl
-            if isDressed {
+            if showsDeveloperToolbar {
+                Spacer(minLength: 0)
+            } else if isDressed {
                 addressContent
             } else {
                 linkedAddress
@@ -73,35 +119,6 @@ struct BrowserPageCardAddressField: View {
                     BrowserSiteControlButton(configuration: siteControl)
                 }
             }
-        }
-        .modifier(
-            BrowserPageCardAddressFieldDress(
-                isDressed: isDressed, page: page, branding: space?.settings.look,
-                activate: activate)
-        )
-        // Fades as the palette's surface grows out of it, and back as the
-        // palette shrinks into it, at the sidebar field's pace.
-        .animation(isUnderPalette ? BrowserCommandSurfaceMorph.leadingFade : BrowserCommandSurfaceMorph.trailingFade) {
-            $0.opacity(isUnderPalette ? 0 : 1)
-        }
-        .allowsHitTesting(!isUnderPalette)
-        .onGeometryChange(for: Bool.self) {
-            $0.size.width >= BrowserSidebarAddressFieldMetrics.copyURLButtonMinimumWidth
-        } action: { hasRoom in
-            if hasRoomForCopyURLButton != hasRoom {
-                hasRoomForCopyURLButton = hasRoom
-            }
-        }
-        .onGeometryChange(for: CGRect.self) { proxy in
-            proxy.frame(in: .global)
-        } action: { frame in
-            if let tabID = tab?.id { fieldFrames.register(frame, for: tabID, owner: frameOwner) }
-        }
-        .onDisappear {
-            if let tabID = tab?.id { fieldFrames.removeFrame(for: tabID, owner: frameOwner) }
-        }
-        .onHover { hovering in
-            withAnimation(CrestMotion.controlState.unlessReducingMotion(reduceMotion)) { isHovering = hovering }
         }
     }
 
@@ -237,7 +254,9 @@ private struct BrowserPageCardAddressFieldDress: ViewModifier {
     let isDressed: Bool
     let page: BrowserPage?
     let branding: SpaceBranding?
-    let activate: () -> Void
+    /// What a click on the dressed field does, or nil while a developer page
+    /// keeps the address in its own toolbar.
+    let activate: (() -> Void)?
 
     // MARK: - Actions - Drawing
 

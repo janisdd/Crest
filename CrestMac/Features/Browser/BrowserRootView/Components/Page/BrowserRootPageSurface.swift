@@ -184,6 +184,7 @@ struct BrowserRootPageSurface: View, @MainActor Equatable {
                             },
                             previewsStartPage: previewsStartPage
                         )
+                        .environment(\.windowBarHostsDeveloperToolbar, isAddressBarOnTop)
                     }
                 }
             )
