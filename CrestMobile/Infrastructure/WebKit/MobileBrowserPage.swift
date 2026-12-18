@@ -833,10 +833,14 @@ final class MobileBrowserPage: NSObject, BrowserMediaSessionCommandEndpoint {
         let actions = MobileCredentialStripActions(
             fill: { [weak self, weak browser] login, requestID in
                 Task { @MainActor in
-                    guard let self, let browser else { return }
+                    guard let self, let browser, let request = self.credentialState.fillRequest,
+                        request.id == requestID
+                    else { return }
                     do {
-                        let credential = try await browser.credentialToFill(id: login.id, in: spaceID)
+                        let credential = try await browser.credentialToFill(id: login.id, in: spaceID, for: request)
                         try await self.fillCredential(credential, for: requestID)
+                    } catch let error as BrowserCredentialFillError where error == .notAuthenticated {
+                        // The person cancelled, so the strip keeps its offer.
                     } catch {
                         self.credentialFillFailed(error)
                     }

@@ -246,6 +246,12 @@ struct BrowserPasswordSettingsPane<Header: View>: View {
             }
         }
 
+        // The choice is the device's, so a pane inside one Space's settings
+        // leaves it out, and a locked Space never hides it.
+        if layout.showsCredentialPreferences, fixedSpaceID == nil || Header.self != EmptyView.self {
+            BrowserPasswordFillAuthenticationSection()
+        }
+
         if let space {
             if canRevealSelectedSpaceData {
                 Section {

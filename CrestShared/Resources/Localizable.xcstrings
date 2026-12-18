@@ -2730,6 +2730,9 @@
     "Applies to %@" : {
 
     },
+    "Applies to all Spaces on this device." : {
+
+    },
     "Applies to every Space on this device. Doesn’t sync." : {
 
     },
@@ -2936,6 +2939,12 @@
     "Authenticate to fill %@." : {
 
     },
+    "Authenticate to fill this password." : {
+
+    },
+    "Authenticate to fill your password for %@." : {
+
+    },
     "Authenticate to import passwords into %@." : {
 
     },
@@ -2974,6 +2983,9 @@
       }
     },
     "Authenticate to show %@." : {
+
+    },
+    "Authenticate to turn off authentication for filling passwords." : {
 
     },
     "Authenticate to unlock the %@ Space in Crest." : {
@@ -11970,10 +11982,22 @@
     "Require Face ID or passcode" : {
 
     },
+    "Require Face ID or passcode to fill passwords" : {
+
+    },
+    "Require Mac password to fill passwords" : {
+
+    },
     "Require Optic ID or passcode" : {
 
     },
+    "Require Optic ID or passcode to fill passwords" : {
+
+    },
     "Require passcode" : {
+
+    },
+    "Require passcode to fill passwords" : {
 
     },
     "Require password" : {
@@ -11982,7 +12006,13 @@
     "Require Touch ID or passcode" : {
 
     },
+    "Require Touch ID or passcode to fill passwords" : {
+
+    },
     "Require Touch ID or password" : {
+
+    },
+    "Require Touch ID or password to fill passwords" : {
 
     },
     "Requires Apple Intelligence." : {

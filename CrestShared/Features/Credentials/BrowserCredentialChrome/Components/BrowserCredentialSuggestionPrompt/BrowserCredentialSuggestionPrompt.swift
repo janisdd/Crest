@@ -18,6 +18,9 @@ struct BrowserCredentialSuggestionPrompt: View {
 
     @State private var model = BrowserCredentialSuggestionModel()
     @State private var fillErrorMessage: String?
+    /// Whether a chosen login is on its way in, which may wait on the person
+    /// to authenticate, so another choice meanwhile asks nothing twice.
+    @State private var isFilling = false
 
     var body: some View {
         BrowserCredentialPromptSurface(
@@ -74,9 +77,14 @@ struct BrowserCredentialSuggestionPrompt: View {
 
     /// Fills the chosen login, or says why it didn't go in.
     private func fill(_ descriptor: CredentialDescriptor) {
+        guard !isFilling else { return }
+        isFilling = true
+        fillErrorMessage = nil
         Task { @MainActor in
+            defer { isFilling = false }
             do {
-                let credential = try await browser.credentialToFill(id: descriptor.id, in: port.spaceID)
+                let credential = try await browser.credentialToFill(
+                    id: descriptor.id, in: port.spaceID, for: request)
                 try await port.fill(credential, request.id)
             } catch {
                 fillErrorMessage = String(localized: BrowserCredentialFillError.message(for: error))

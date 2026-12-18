@@ -78,6 +78,24 @@ public sealed partial class BrowserContractsTests {
             (restored.PinnedTabClose, restored.SavedTabClose));
     }
 
+    /// A session from before the choice, or one this build cannot read, asks;
+    /// only a person's own choice to turn it off is kept.
+    [Fact]
+    public void PasswordFillsAuthenticateUntilAPersonTurnsItOff() {
+        var session = SavedSession().Document["session"]!;
+        session["appPreferences"] = new JsonObject { ["authenticatesPasswordFills"] = "unreadable" };
+        byte[] saved;
+        using (var device = new TestDevice(session)) {
+            var preferences = device.Authority.Current.AppPreferences!;
+            Assert.True(preferences.AuthenticatesPasswordFills);
+            device.Send(new SetAppPreferences(device.Workspace, preferences with { AuthenticatesPasswordFills = false }));
+            saved = device.Authority.Checkpoint().Read("core");
+        }
+
+        using var relaunched = new TestDevice(JsonNode.Parse(saved)!);
+        Assert.False(relaunched.Authority.Current.AppPreferences!.AuthenticatesPasswordFills);
+    }
+
     [Fact]
     public void PictureInPictureSwitchPreferencesPersistIndependentlyOfTheTabSwitch() {
         var session = SavedSession().Document["session"]!;

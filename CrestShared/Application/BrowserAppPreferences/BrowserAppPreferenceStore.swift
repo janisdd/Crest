@@ -75,6 +75,11 @@ final class BrowserAppPreferenceStore {
         set { set { $0.offersTabTidying = newValue } }
     }
 
+    /// Whether the person authenticates before a saved password fills. It
+    /// changes only through `setAuthenticatesPasswordFills`, which asks them
+    /// before turning it off.
+    var authenticatesPasswordFills: Bool { preferences.authenticatesPasswordFills }
+
     /// How the command palette ranks and arranges what it offers.
     var palette: PalettePreferences {
         get { preferences.palette }
@@ -122,6 +127,22 @@ final class BrowserAppPreferenceStore {
     func setAlwaysTranslates(_ enabled: Bool, _ translation: BrowserPageTranslation) {
         setTranslationRule(sourceID: translation.sourceID, targetID: translation.targetID, isEnabled: enabled)
         if enabled { automaticallyTranslates = true }
+    }
+
+    // MARK: - Actions - Passwords
+
+    /// Turns authentication before password fills on at once, or off once the
+    /// person authenticates, so nobody else at the device can turn it off.
+    func setAuthenticatesPasswordFills(
+        _ authenticates: Bool,
+        authenticator: any BrowserDeviceAuthenticating = SystemBrowserDeviceAuthenticator()
+    ) async throws {
+        guard authenticates != authenticatesPasswordFills else { return }
+        if !authenticates {
+            let reason = String(localized: "Authenticate to turn off authentication for filling passwords.")
+            guard try await authenticator.authenticate(reason: reason) else { return }
+        }
+        set { $0.authenticatesPasswordFills = authenticates }
     }
 
     // MARK: - Actions - Commands

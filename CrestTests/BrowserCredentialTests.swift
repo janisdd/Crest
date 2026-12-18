@@ -521,7 +521,9 @@ final class BrowserCredentialTests: XCTestCase {
             isMainFrame: true, fillTarget: 1)
         let request = try XCTUnwrap(page.fillRequest)
 
-        let member = try await store.credentialToFill(id: saved.id, in: clientA.id)
+        let member = try await store.credentialToFill(
+            id: saved.id, in: clientA.id, for: request,
+            authenticator: StubBrowserCredentialAuthenticator(allowsAccess: true))
         XCTAssertNoThrow(try page.fillContext(for: request.id, credential: member))
         let other = try XCTUnwrap(CredentialOrigin(url: try XCTUnwrap(URL(string: "https://sso.crest.test"))))
         let added = makeCredential(
@@ -535,6 +537,69 @@ final class BrowserCredentialTests: XCTestCase {
         XCTAssertThrowsError(try page.fillContext(for: request.id, credential: outside)) {
             XCTAssertEqual($0 as? BrowserCredentialFillError, .otherSpace)
         }
+    }
+
+    /// A saved password fills only once the person authenticates, for a form
+    /// and an HTTP sign-in alike, unless they turned that off. A username step
+    /// takes no password, so it never asks.
+    func testASavedPasswordFillsOnlyOnceThePersonAuthenticates() async throws {
+        let store = BrowserStore(seed: .firstInstall, credentialVault: InMemoryCredentialVault())
+        let spaceID = store.selectedSpaceID
+        let url = try XCTUnwrap(URL(string: "https://accounts.crest.test/login"))
+        let origin = try XCTUnwrap(CredentialOrigin(url: url))
+        let saved = try await store.saveCredential(username: "member", password: "secret", for: url, in: spaceID)
+        let protectionSpace = BrowserHTTPAuthenticationProtectionSpace(
+            origin: origin, credentialScope: .httpBasic(realm: "Members"))
+        try await store.saveHTTPAuthenticationCredential(
+            username: "member", password: "secret", protectionSpace: protectionSpace, in: spaceID)
+        func request(password: Int?) -> BrowserCredentialFillRequest {
+            BrowserCredentialFillRequest(
+                id: UUID(), origin: origin, topLevelOrigin: origin, usernameHint: nil, passwordKind: .current,
+                isCrossOriginFrame: false, requestedAt: .now,
+                fields: BrowserCredentialFillFields(username: 0, password: password, newPasswords: []))
+        }
+
+        let denying = StubBrowserCredentialAuthenticator(allowsAccess: false)
+        do {
+            _ = try await store.credentialToFill(
+                id: saved.id, in: spaceID, for: request(password: 1), authenticator: denying)
+            XCTFail("A password filled without authentication")
+        } catch {
+            XCTAssertEqual(error, .notAuthenticated)
+        }
+        let deniedSignIn = try await store.httpAuthenticationCredential(
+            for: protectionSpace, in: spaceID, authenticator: denying)
+        XCTAssertNil(deniedSignIn)
+        XCTAssertEqual(denying.reasons.count, 2)
+        _ = try await store.credentialToFill(
+            id: saved.id, in: spaceID, for: request(password: nil), authenticator: denying)
+        XCTAssertEqual(denying.reasons.count, 2)
+
+        let allowing = StubBrowserCredentialAuthenticator(allowsAccess: true)
+        let filled = try await store.credentialToFill(
+            id: saved.id, in: spaceID, for: request(password: 1), authenticator: allowing)
+        XCTAssertEqual(filled.password, "secret")
+        let signIn = try await store.httpAuthenticationCredential(
+            for: protectionSpace, in: spaceID, authenticator: allowing)
+        XCTAssertEqual(signIn?.password, "secret")
+        XCTAssertEqual(allowing.reasons.count, 2)
+
+        // Turning the check off takes the same authentication.
+        let preferences = BrowserAppPreferenceStore()
+        preferences.bind(
+            to: store,
+            legacy: LegacyAppPreferences(
+                startupBehavior: nil, offersTranslation: nil, automaticallyTranslates: nil, translationRules: nil,
+                checksSpelling: nil, automaticallyEntersPictureInPicture: nil, savedTabClosePolicy: nil,
+                savedTabFaviconReturnsToSavedURL: nil, splitFocusFollowsMouse: nil))
+        try await preferences.setAuthenticatesPasswordFills(false, authenticator: denying)
+        XCTAssertTrue(preferences.authenticatesPasswordFills)
+        try await preferences.setAuthenticatesPasswordFills(false, authenticator: allowing)
+        XCTAssertFalse(preferences.authenticatesPasswordFills)
+        let unasked = StubBrowserCredentialAuthenticator(allowsAccess: false)
+        _ = try await store.credentialToFill(
+            id: saved.id, in: spaceID, for: request(password: 1), authenticator: unasked)
+        XCTAssertTrue(unasked.reasons.isEmpty)
     }
 
     private func makeCredential(

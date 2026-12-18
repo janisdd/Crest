@@ -83,9 +83,21 @@ extension BrowserStore {
         return nil
     }
 
-    /// The login `id` names, for a fill in a page of `spaceID`, or why it
-    /// can't be had: deleted since the popup listed it, or unreadable.
-    func credentialToFill(id: UUID, in spaceID: UUID) async throws(BrowserCredentialFillError) -> BrowserCredential {
+    /// The login `id` names, for the fill `request` asks for in a page of
+    /// `spaceID`, or why it can't be had: the person didn't authenticate, or
+    /// the login was deleted since the popup listed it, or is unreadable. A
+    /// username step takes no password, so it asks for no authentication.
+    func credentialToFill(
+        id: UUID,
+        in spaceID: UUID,
+        for request: BrowserCredentialFillRequest,
+        authenticator: any BrowserDeviceAuthenticating = SystemBrowserDeviceAuthenticator()
+    ) async throws(BrowserCredentialFillError) -> BrowserCredential {
+        if request.fields.password != nil {
+            guard await allowsPasswordFill(on: request.origin, authenticator: authenticator) else {
+                throw .notAuthenticated
+            }
+        }
         let credential: BrowserCredential?
         do {
             credential = try await self.credential(id: id, in: spaceID)
@@ -94,6 +106,17 @@ extension BrowserStore {
         }
         guard let credential else { throw .unavailable }
         return credential
+    }
+
+    /// Whether a saved password may go to `origin`: once the person
+    /// authenticates, unless they turned that off.
+    private func allowsPasswordFill(
+        on origin: CredentialOrigin, authenticator: any BrowserDeviceAuthenticating
+    ) async -> Bool {
+        let preferences = try? core.query(AppPreferencesOf(workspaceID: family.workspaceID))
+        guard preferences?.authenticatesPasswordFills ?? true else { return true }
+        let reason = String(localized: "Authenticate to fill your password for \(origin.host).")
+        return (try? await authenticator.authenticate(reason: reason)) ?? false
     }
 
     func credentialInventory(in spaceID: UUID) async throws -> [BrowserCredential] {
@@ -117,9 +140,13 @@ extension BrowserStore {
         return credentials
     }
 
+    /// The login the Space answers an HTTP sign-in with by itself, once the
+    /// person authenticates, or nil when it has none or they didn't, which
+    /// leaves the sign-in to its prompt.
     func httpAuthenticationCredential(
         for protectionSpace: BrowserHTTPAuthenticationProtectionSpace,
-        in spaceID: UUID
+        in spaceID: UUID,
+        authenticator: any BrowserDeviceAuthenticating = SystemBrowserDeviceAuthenticator()
     ) async throws -> BrowserCredential? {
         _ = try requireSpace(spaceID)
         guard try credentialAccess(.fill, in: spaceID, origin: protectionSpace.origin).refusal == nil else {
@@ -132,6 +159,7 @@ extension BrowserStore {
         guard let descriptor = try? core.mostRecentCredential(descriptors) else {
             return nil
         }
+        guard await allowsPasswordFill(on: protectionSpace.origin, authenticator: authenticator) else { return nil }
         return try await credentialVault.credential(id: descriptor.id, in: descriptor.spaceID)
     }
 

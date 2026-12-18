@@ -118,7 +118,8 @@ struct BrowserCredentialChrome: View {
     private func fillChosenAccount() async {
         guard let request = chosenAccountRequest, let credentialID = request.chosenCredentialID else { return }
         do {
-            let credential = try await browser.credentialToFill(id: credentialID, in: fillPort.spaceID)
+            let credential = try await browser.credentialToFill(
+                id: credentialID, in: fillPort.spaceID, for: request)
             try await fillPort.fill(credential, request.id)
         } catch {
             guard !Task.isCancelled, chosenAccountRequest?.id == request.id else { return }

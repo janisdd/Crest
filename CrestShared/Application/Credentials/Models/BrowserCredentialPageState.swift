@@ -588,6 +588,10 @@ struct BrowserCredentialFillError: Error, Sendable {
     /// The login's password couldn't be read back from where it's kept.
     static let unreadable = BrowserCredentialFillError(
         name: "unreadable", message: "Crest couldn’t read this password.")
+    /// The person didn't authenticate, which a password fill asks of them
+    /// unless they turned it off.
+    static let notAuthenticated = BrowserCredentialFillError(
+        name: "notAuthenticated", message: "Authenticate to fill this password.")
     /// The page took away, rebuilt or disabled the fields between the choice
     /// and the fill.
     static let formChanged = BrowserCredentialFillError(
